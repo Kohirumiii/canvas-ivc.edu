@@ -440,7 +440,7 @@ function gradesHtml(c){
     <div class="gside"><div class="tot" id="gTot">Total: ${esc(T.text)}</div>
       <button class="gb" onclick="gradeAllToggle(this)">${gradeAll?"Hide":"Show"} All Details</button>
       <label class="gchk"><input type="checkbox"${gradeGradedOnly?" checked":""} onchange="gradeOnly(this.checked,'${c.folder}')"><span>Calculate based only on graded assignments</span></label>
-      ${G.saved ? `<div class="gnote">${esc(G.saved)}. Unchecked, the total counts ungraded work as zero.</div>` : ""}</div></div>`;
+      </div></div>`;
 }
 window.gradeDirty = () => { $("#gApply").disabled = false; };
 window.gradeApply = () => { gradeSort = $("#gSort").value; const h = "#/c/"+$("#gCourse").value+"/grades"; if (location.hash!==h) location.hash = h; else route(); };

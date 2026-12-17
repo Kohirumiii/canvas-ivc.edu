@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dashboard</title>
+<style>
+:root{--line:#e8eaec;--text:#2d3b45;--muted:#6b7780;--link:#0770a3;--navtext:#2d3b45;--hover:#f2f4f5}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;font-family:"Lato","Segoe UI",Helvetica,Arial,sans-serif;color:var(--text);background:#fff;font-size:15px}
+a{color:var(--link)}
+.app{display:flex;min-height:100vh}
+.gnav{width:84px;background:#fff;border-right:1px solid var(--line);display:flex;flex-direction:column;align-items:stretch;flex-shrink:0;position:sticky;top:0;height:100vh}
+.badge{height:84px;display:flex;align-items:center;justify-content:center;border-bottom:1px solid var(--line)}
+.badge span{font-family:Georgia,serif;font-size:22px;color:#1e3f7a;letter-spacing:1px}
+.badge img{max-width:76px;max-height:68px;object-fit:contain}
+.badge img + span{display:none}
+.slogo{margin-bottom:20px;text-align:center}
+.slogo img{max-width:150px;max-height:72px;object-fit:contain}
+.gbtn{display:flex;flex-direction:column;align-items:center;padding:12px 2px 10px;color:var(--navtext);text-decoration:none;font-size:13px;gap:4px;position:relative}
+.gbtn svg{width:28px;height:28px;stroke:var(--navtext);fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.gbtn:hover{background:var(--hover)}
+.gbtn.on{background:#f5f5f5}
+.gbtn.on::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:#2d3b45}
+.avatar{width:32px;height:32px;border-radius:50%;background:#c7cdd1;border:2px solid #8b969e;display:flex;align-items:flex-end;justify-content:center;overflow:hidden}
+.avatar::after{content:"";width:18px;height:18px;border-radius:50% 50% 0 0;background:#8b969e;margin-bottom:-4px}
+.main{flex:1;display:flex;flex-direction:column;min-width:0}
+.top{height:62px;display:flex;align-items:center;padding:0 28px;font-size:18px;gap:10px;border-bottom:1px solid var(--line);flex-shrink:0}
+.top .burger{width:22px;height:16px;border-top:2px solid var(--link);border-bottom:2px solid var(--link);position:relative;margin-right:10px}
+.top .burger::after{content:"";position:absolute;left:0;right:0;top:5px;border-top:2px solid var(--link)}
+.top a{color:var(--link);text-decoration:none}
+.top .sep{color:var(--muted);font-size:14px}
+.page{flex:1;display:flex;min-height:0}
+.cnav{width:190px;padding:18px 0;flex-shrink:0}
+.cnav a{display:block;padding:7px 24px;color:var(--link);text-decoration:none;font-size:15px;border-left:2px solid transparent}
+.cnav a.on{color:var(--text);border-left-color:var(--text)}
+.content{flex:1;padding:22px 32px 40px;min-width:0}
+.content.viewer{padding:0;display:flex;flex-direction:column;min-height:calc(100vh - 62px)}
+.side{width:300px;padding:22px 28px;flex-shrink:0}
+h1{font-size:28px;font-weight:300;margin:0 0 22px}
+.hd{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);padding-bottom:14px;margin-bottom:22px}
+.hd h1{margin:0}
+.dots{font-size:22px;color:var(--muted);border:1px solid var(--line);border-radius:4px;padding:0 10px;line-height:30px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,262px);gap:28px}
+.card{width:262px;border-radius:4px;overflow:hidden;box-shadow:0 2px 5px rgba(0,0,0,.25);text-decoration:none;color:inherit;display:block;background:#fff}
+.card .band{height:146px;position:relative}
+.card .band .dt{position:absolute;right:10px;top:8px;color:#fff;font-size:20px}
+.card .info{padding:12px 16px 8px}
+.card .t{font-weight:700;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card .c{color:var(--muted);font-size:14px;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card .s{color:var(--muted);font-size:12px;margin-top:2px}
+.card .ics{display:flex;gap:28px;padding:10px 16px 14px}
+.card .ics svg{width:22px;height:22px;stroke:#6b7780;fill:none;stroke-width:1.6}
+.todo h2{font-size:18px;font-weight:700;margin:0 0 10px;padding-bottom:8px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between}
+.ur{display:flex;gap:2px}
+.ur button{border:0;background:none;cursor:pointer;font-size:18px;color:var(--text);padding:0 6px;border-radius:3px;font-family:inherit}
+.ur button:hover:not(:disabled){background:var(--hover)}
+.ur button:disabled{color:#c7cdd1;cursor:default}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;background:#2d3b45;color:#fff;padding:10px 16px;border-radius:4px;font-size:14px;display:flex;gap:16px;align-items:center;box-shadow:0 3px 10px rgba(0,0,0,.3);z-index:10;max-width:90vw}
+.toast.show{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+.toast span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.toast button{background:none;border:0;color:#8fd0ff;font:inherit;font-weight:700;cursor:pointer;padding:0}
+.ti{display:flex;gap:12px;padding:10px 0}
+.ti svg{width:22px;height:22px;stroke:#2d3b45;fill:none;stroke-width:1.5;flex-shrink:0;margin-top:2px}
+.ti .b{flex:1;min-width:0}
+.ti .n{color:#6b7780;text-decoration:underline;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+.ti .cr{font-weight:700;font-size:14px;color:#4a5761}
+.ti .m{font-size:14px;color:#2d3b45}
+.ti .x{cursor:pointer;font-size:18px;color:#2d3b45;padding:0 4px;align-self:flex-start}
+.module{border:1px solid #c7cdd1;border-radius:4px;margin-bottom:22px}
+.mhead{background:#f5f5f5;padding:12px 16px;font-weight:700;cursor:pointer;display:flex;align-items:center;gap:10px;user-select:none;border-bottom:1px solid #c7cdd1}
+.mhead .ar{transition:transform .15s;display:inline-block;color:var(--muted);font-size:12px}
+.module.closed .ar{transform:rotate(-90deg)}
+.module.closed .items{display:none}
+.module.closed .mhead{border-bottom:0}
+.item{display:flex;align-items:center;gap:12px;padding:12px 16px 12px 28px;border-top:1px solid var(--line);text-decoration:none;color:var(--link)}
+.item:first-child{border-top:0}
+.item:hover{background:#f5f8fa}
+.item svg{width:20px;height:20px;stroke:#6b7780;fill:none;stroke-width:1.5;flex-shrink:0}
+.item .nm{flex:1;min-width:0}
+.item .ex{font-size:11px;color:var(--muted);text-transform:uppercase}
+.btns{display:flex;gap:8px;margin-bottom:18px;justify-content:flex-end}
+.btn{border:1px solid #c7cdd1;background:#f5f5f5;padding:7px 14px;border-radius:4px;cursor:pointer;font-family:inherit;font-size:14px;color:var(--text)}
+.search{padding:8px 12px;border:1px solid #c7cdd1;border-radius:4px;font-size:14px;font-family:inherit;width:260px}
+.vbar{display:flex;align-items:center;gap:12px;padding:10px 24px;border-bottom:1px solid var(--line);font-size:14px}
+.vbar .tt{flex:1;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vbar a{text-decoration:none;white-space:nowrap}
+iframe{flex:1;border:0;width:100%;min-height:600px}
+.dlbox{padding:40px;text-align:center;color:var(--muted)}
+.dlbox a{display:inline-block;margin-top:12px;background:#0770a3;color:#fff;padding:10px 18px;border-radius:4px;text-decoration:none}
+table.list{border-collapse:collapse;width:100%;max-width:1000px}
+table.list th,table.list td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);font-size:14px}
+table.list th{font-weight:700}
+.empty{color:var(--muted);padding:40px 0;text-align:center}
+.calmain{flex:1;min-width:0;padding:22px 28px 40px}
+.calbar{display:flex;align-items:center;gap:6px;margin-bottom:24px}
+.calbar h2{flex:1;font-size:24px;font-weight:400;margin:0 0 0 6px}
+.cbtn{border:1px solid #e8eaec;background:#f5f5f5;color:var(--text);font:inherit;font-size:16px;padding:9px 18px;border-radius:4px;cursor:pointer}
+.cbtn:hover{background:#ebeef0}
+.cbtn.ic{padding:9px 12px}
+.seg{display:flex}
+.seg .cbtn{border-radius:0}
+.seg .cbtn:first-child{border-radius:4px 0 0 4px}
+.seg .cbtn:last-child{border-radius:0 4px 4px 0}
+.seg .cbtn.on{background:#5b6b70;border-color:#5b6b70;color:#fff}
+.mhead7{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border-top:1px solid var(--line)}
+.mhead7 div{text-align:center;padding:22px 0 18px;font-size:15px;text-transform:uppercase}
+.mhead7 div.today{font-weight:700}
+.mcells{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border-top:1px solid #c7cdd1;border-left:1px solid var(--line)}
+.mc{min-height:126px;min-width:0;border-right:1px solid var(--line);border-bottom:1px solid var(--line);padding:0 4px 6px}
+.mc .dn{text-align:right;font-size:16px;padding:6px 8px 2px;margin:0 -4px}
+.mc.out .dn{color:var(--muted)}
+.mc.today .dn{background:#f2f4f5}
+.mcells.wk .mc{min-height:420px;padding-top:4px}
+.mcells.wk .mc.today{background:#f7f8f9}
+.ev{display:flex;align-items:center;gap:5px;border:1px solid;border-radius:3px;background:#fff;padding:3px 6px;margin-top:4px;font-size:14px;text-decoration:none;white-space:nowrap;overflow:hidden}
+.ev:hover{background:#f5f8fa}
+.ev svg,.ag-it svg{width:16px;height:16px;flex-shrink:0;stroke:currentColor;fill:none;stroke-width:1.6}
+.ev .tm{font-weight:700}
+.ev .nm{overflow:hidden;text-overflow:ellipsis}
+.ev.done .nm,.ag-it.done .nm{text-decoration:line-through}
+.ag-day{display:flex;gap:20px;border-top:1px solid var(--line);padding:12px 0}
+.ag-day .dt{width:150px;flex-shrink:0;font-weight:700;padding-top:5px}
+.ag-day .dt.today{color:var(--link)}
+.ag-day .its{flex:1;min-width:0}
+.ag-it{display:flex;align-items:center;gap:10px;padding:5px 0;text-decoration:none;font-size:15px}
+.ag-it .tm{width:58px;flex-shrink:0;color:var(--muted);font-size:14px}
+.ag-it .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ag-it .cn{color:var(--muted);font-size:13px;white-space:nowrap;margin-left:auto;padding-left:12px}
+.calside{width:330px;flex-shrink:0;padding:10px 24px 40px 0}
+.mini{border:1px solid var(--line);padding:8px 8px 12px}
+.mini-h{display:flex;align-items:center;justify-content:space-between;font-size:18px;padding:4px 4px 10px}
+.mini-h button{border:0;background:none;font-size:22px;line-height:1;cursor:pointer;color:var(--text);padding:2px 10px}
+.mini-g{display:grid;grid-template-columns:repeat(7,1fr);gap:4px 3px;text-align:center}
+.mini-g button{border:1px solid transparent;background:none;font:inherit;font-size:15px;color:var(--text);padding:2px 0;cursor:pointer;border-radius:2px}
+.mini-g button:hover{background:var(--hover)}
+.mini-g button.out{color:var(--muted)}
+.mini-g button.has{border-color:var(--text)}
+.mini-g button span{display:inline-block;min-width:26px;line-height:24px;border-radius:50%}
+.mini-g button.today span{background:#6b7780;color:#fff}
+.calsec{margin-top:30px}
+.calsec-h{display:flex;align-items:center;gap:8px;width:100%;border:0;border-bottom:1px solid var(--line);background:none;font:inherit;font-weight:700;font-size:15px;color:var(--text);padding:8px 4px 10px;cursor:pointer;text-align:left}
+.calsec-h .ar{font-size:11px;transition:transform .15s}
+.calsec-h.open .ar{transform:rotate(90deg)}
+.cl{display:flex;align-items:flex-start;gap:12px;width:100%;border:0;background:none;font:inherit;font-size:15px;font-weight:700;color:var(--text);text-align:left;padding:9px 4px;cursor:pointer}
+.cl .box{width:18px;height:18px;flex-shrink:0;border:2px solid;border-radius:2px;margin-top:1px}
+.und{color:var(--muted);font-size:14px;padding:10px 4px}
+.gwrap{display:flex;gap:40px;align-items:flex-start}
+.gmain{flex:1;min-width:0}
+.gtop{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin:6px 0 30px}
+.gtop h1{font-size:32px;font-weight:400;margin:0}
+.gb{display:inline-flex;align-items:center;gap:8px;border:1px solid #e8eaec;background:#f5f5f5;color:var(--text);font:inherit;font-size:17px;padding:10px 20px;border-radius:4px;cursor:pointer}
+.gb:hover{background:#ebeef0}
+.gb svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.7}
+.gctl{display:flex;align-items:flex-end;gap:18px;flex-wrap:wrap;margin-bottom:22px}
+.gctl label{display:flex;flex-direction:column;gap:12px;font-weight:700;font-size:17px}
+.gctl select{width:340px;max-width:100%;height:48px;padding:0 14px;border:1px solid #8b969e;border-radius:4px;background:#fff;font:inherit;font-weight:400;font-size:17px;color:var(--text)}
+.gapply{height:48px;padding:0 18px;border:0;border-radius:4px;background:#0374b5;color:#fff;font:inherit;font-size:17px;cursor:pointer}
+.gapply:disabled{opacity:.5;cursor:default}
+.gtabs{display:flex;border-bottom:1px solid var(--line);margin-bottom:22px}
+.gtabs span{padding:10px 20px;font-size:16px;border:1px solid var(--line);border-bottom-color:#fff;border-radius:4px 4px 0 0;margin-bottom:-1px;background:#fff}
+table.gt{border-collapse:collapse;width:100%}
+.gt th{text-align:left;font-weight:700;font-size:16px;padding:12px 20px;border-bottom:1px solid #8b969e}
+.gt td{padding:16px 20px;border-bottom:1px solid var(--line);font-size:16px;line-height:1.4;vertical-align:middle}
+.gt th.sc,.gt td.sc{text-align:center;white-space:nowrap}
+.gt .nm a{color:var(--link);text-decoration:none}
+.gt .nm a:hover{text-decoration:underline}
+.gt .due{white-space:nowrap}
+.gt td.cmc{width:56px;padding-left:0;padding-right:0;text-align:center}
+.pill{display:inline-block;border:1px solid #e0061f;color:#e0061f;border-radius:14px;padding:1px 11px;font-size:15px;white-space:nowrap}
+.cmb{display:inline-flex;align-items:center;gap:3px;border:1px solid #e8eaec;background:#f5f5f5;color:#6b7780;border-radius:4px;padding:6px 7px;cursor:pointer;font:inherit;font-size:12px}
+.cmb:hover{background:#ebeef0}
+.cmb svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.5}
+tr.cmr td{background:#f5f5f5;padding:10px 20px 14px 40px}
+.cmr .c1{margin:6px 0;white-space:pre-wrap;font-size:15px}
+.gsum td{font-weight:700;padding:22px 20px}
+.gsum td:first-child{width:55%}
+.gsum td.pt{text-align:right;white-space:nowrap;padding-right:60px}
+.gsum tr.gtotal td{border-top:2px solid #5b6b70;font-weight:400;font-size:20px}
+.gsum tr.gtotal td:first-child{font-size:30px}
+.gsum tr.gtotal td.sc{font-size:32px;font-weight:600}
+.gside{width:340px;flex-shrink:0;font-size:17px;line-height:1.5}
+.gside .tot{font-size:19px;margin:0 0 12px}
+.gchk{display:flex;gap:10px;align-items:flex-start;margin:18px 0 0;padding-top:16px;border-top:1px solid var(--line);cursor:pointer}
+.gchk input{width:20px;height:20px;margin:3px 0 0;accent-color:#2d3b45;flex-shrink:0}
+.gnote{color:var(--muted);font-size:14px;margin-top:16px}
+@media (max-width:1100px){.gwrap{flex-direction:column}.gside{width:auto}}
+@media print{.gnav,.cnav,.top,.foot,.gctl,.gtabs,.gb,.gchk,.cmb{display:none!important}.content{padding:0!important}}
+.foot{color:#8b969e;font-size:12px;padding:12px 28px;border-top:1px solid var(--line)}
+@media (max-width:1100px){.side,.calside{display:none}}
+</style>
+</head>
+<body>
+<div class="app">
+  <nav class="gnav">
+    <div class="badge"><span>IVC</span></div>
+    <a class="gbtn" id="g-account" href="#/account"><div class="avatar"></div>Account</a>
+    <a class="gbtn" id="g-dash" href="#/"><svg viewBox="0 0 24 24"><path d="M4 17a8 8 0 1 1 16 0"/><path d="M12 17l4-5"/><path d="M6.5 11.5l1 .6M12 8v1.2M17.5 11.5l-1 .6"/><path d="M3 17h18"/></svg>Dashboard</a>
+    <a class="gbtn" id="g-courses" href="#/courses"><svg viewBox="0 0 24 24"><path d="M5 4h11a2 2 0 0 1 2 2v12H7a2 2 0 0 0-2 2V4z"/><path d="M5 20a2 2 0 0 0 2 2h12V18"/><path d="M9 8h6M9 11h6"/></svg>Courses</a>
+    <a class="gbtn" id="g-groups" href="#/groups"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.5-3.5 2.8-5.5 5.5-5.5s5 2 5.5 5.5z"/><circle cx="16.5" cy="9" r="2.6"/><path d="M15 13.6c2.7-.3 4.8 1.4 5.4 4.6h-4.2"/></svg>Groups</a>
+    <a class="gbtn" id="g-cal" href="#/calendar"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="1.5"/><path d="M3.5 9h17M8 3v4M16 3v4"/><path d="M7 12h2M11 12h2M15 12h2M7 15.5h2M11 15.5h2M15 15.5h2"/></svg>Calendar</a>
+    <a class="gbtn" id="g-inbox" href="#/inbox"><svg viewBox="0 0 24 24"><path d="M5 4h10l4 4v12H5z"/><path d="M8 9h7M8 12h8M8 15h5"/></svg>Inbox</a>
+    <a class="gbtn" id="g-hist" href="#/history"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3.5 2"/></svg>History</a>
+  </nav>
+  <div class="main">
+    <div class="top" id="top"></div>
+    <div class="page" id="body"></div>
+    <div class="foot">Offline copy of your Canvas</div>
+  </div>
+</div>
+<script>
+const COURSES = [{"folder": "ENTR160", "name": "Entrepreneurship: Managing Your Business", "code": "ENTR 160", "modules": [{"dir": "01 - Course Information", "items": ["01 - ENTR160 Syllabus FA26.pdf", "02 - EXTRA CREDIT OPPORTUNITIES.html", "03 - TEXTBOOK INFO..html", "04 - Instructor Contact Information.html", "05 - Ethical Use Of AI graphic.png", "06 - HP LIFE Resources.html", "07 - Discussion Board Tips.html", "08 - Group Assignment Instructions.html", "10 - Using Pronto (Discord App in Canvas).html", "11 - Course Information Module.html", "Links.html"]}, {"dir": "02 - Internship Opportunities", "items": ["01 - TCVN Micro Internship.html"]}, {"dir": "03 - Week 1 Contents - Aug 17-24", "items": ["01 - Online Orientation.html", "02 - Student Introductions Discussion, 15 pts..html", "03 - Canvas Hunt.html", "04 - Screen Shot - HP LIFE.html", "05 - Week 1 Module.html"]}, {"dir": "04 - Week 2 Contents -Aug 24- Aug 31", "items": ["01 - Class Orientation Zoom Link RECORDING Monday 824 - 600 pm.html", "02 - Instructor Video Lecture- Entrepreneurial Mindset.html", "03 - Weekly Reading 2.html", "04 - Week 2 Discussion (First post due Thur ).html", "05 - HP-Life Success Mindset Certificate.html", "06 - Week 2 Module.html"]}, {"dir": "05 - Week 3 Contents - Aug 31-Sept 7", "items": ["01 - Weekly Reading 3.html", "02 - HP-LIFE -Design Thinking.html", "03 - Assignment-Personal Entrepreneurial Skills Assessment (PESA).html", "04 - Week 3 Module.html"]}, {"dir": "06 - Week 4 Contents - Sept 7-14", "items": ["01 - Weekly Reading 4.html", "02 - Instructor Video Lecture Assignment- Opportunity Canvas.html", "03 - HP-LIFE Social Entrepreneurship.html", "04 - Assignment-Opportunity Worksheet & Canvas, SLO 3.html", "05 - Week 4 Module.html"]}, {"dir": "07 - Week 5 Contents -Sept 14-21", "items": ["01 - Weekly Reading 5.html", "02 - Instructor Video Lecture- Business Model Canvas.html", "03 - HP-LIFE Unique Value Proposition,.html", "06 - Techstars - Build Your Lean Canvas-3.html", "08 - Week 5 Module.html", "09 - Sign up for Pronto.html", "Links.html"]}, {"dir": "08 - Week 6 Contents - Sept 21- 28", "items": ["02 - Weekly Reading 6.html", "03 - HP-Life Your Target Audience.html", "04 - Test preparation.html", "06 - Week 6 Module.html"]}, {"dir": "09 - Week 7 Contents -Sept 28- Oct 5", "items": ["01 - Weekly Reading 7.html", "02 - Instructor Video Lecture-Channels, Benefits.html", "03 - HP-LIFE Marketing- Benefit vs Features.html", "04 - HP-LIFE Social Media Marketing.html", "05 - Assignment- Channels (GROUP ASSIGNMENT) First post to the Pronto group due Thursday (SLO 7.html", "06 - Week 7 Module.html"]}, {"dir": "10 - Week 8 Contents - Oct 5-12", "items": ["01 - Weekly Reading 8.html", "02 - Instructor Video Lecture- Planning.html", "03 - Week 8 Discussion (First post due Thur. )-SLO 5.html", "04 - HP-LIFE- Strategic Planning.html", "05 - HP-LIFE- Starting a Small Business.html", "06 - Michelson IP - Foundations of Patent Protection.html", "08 - Week 8 Module.html"]}, {"dir": "11 - Week 9 Contents - Oct 12-19", "items": ["02 - HP-LIFE -Customer Relationship Management-CRM,.html", "03 - HP-LIFE -Effective Presentations.html", "05 - Week 9 Module.html", "Links.html"]}, {"dir": "12 - Week 10 Contents - Oct 19-26", "items": ["01 - Weekly Reading 10.html", "02 - Instructor Video Lecture Assignment- Human Resources.html", "03 - Week 10 Discussion - Personnel (First Post Due Thur).html", "04 - HP-LIFE Effective Leadership certificate.html", "05 - Week 10 Module.html"]}, {"dir": "13 - Week 11 Contents -Oct 26-Nov 2", "items": ["01 - Weekly Reading 11.html", "02 - HP- LIFE - The Art of Sales.html", "03 - Assignment-Elevator Pitch.html", "04 - Assignment - Business Structure (GROUP ASSIGNMENT)- First post to Pronto due THUR - SLO 2.html", "05 - Week 11 Module.html"]}, {"dir": "14 - Week 12 Contents - Nov 2-9", "items": ["01 - Week 12 Readings.html", "02 - Instructor Audio Lecture Assignment- Pricing.html", "03 - Week 12 Discussion (First post Due Thur. ).html", "04 - HP- LIFE - Selling Online.html", "06 - Week 12 Module.html"]}, {"dir": "15 - Week 13 Contents -Nov 9-16", "items": ["01 - Weekly Recap-Instructor Podcast.html", "02 - Weekly 13 Readings.html", "03 - Week 13 Discussion (First post Due THUR).html", "04 - HP-LIFE Basics of Finance certificate.html", "05 - Break-Even Analysis Overview.pdf", "06 - GROUP Assignment- Break-Even Analysis - (First post to Pronto group discussion due THUR).html", "07 - Week 13 Module.html"]}, {"dir": "16 - Week 14 Contents -Nov 16-23", "items": ["01 - Instructor Video Lecture- Financial Planning.html", "02 - Week 14 Readings.html", "03 - Week 14 Discussion (First post due THUR. ).html", "04 - HP-LIFE Profit and Loss certificate.html", "06 - TED 003 Intro (10 pts extra credit-Complete all TED modules).html", "07 - TED 003 Activity 1-.html", "08 - TED 003 Activity 2.html", "10 - Week 14 Module.html"]}, {"dir": "17 - Week 15 Contents - Nov 23-30", "items": ["01 - Week 15 Readings.html", "02 - Instructor Lecture- AccountingFinancial Statements Assignment Instructions.html", "03 - Basic Financial Terms for Entrepreneurs-1.pdf", "04 - Week 15 Discussion (First post Due Thur ).html", "05 - HP-LIFE Cash Flow certificate.html", "06 - Assignment-Financial Worksheet.html", "07 - Week 15 Module.html"]}, {"dir": "18 - Week 16 Contents - Nov 30-Dec 7", "items": ["01 - Week 16 Readings.html", "02 - Week 16 Discussion (First post Due THUR).html", "03 - HP-LIFE Finding Funding certificate.html", "04 - Assignment- Entrepreneurship Interview,.html", "05 - Week 16 Module.html"]}, {"dir": "19 - Week 17 Contents - Dec 7-14", "items": ["01 - Weekly Reading 17.html", "02 - HP-LIFE Sales Forecasting.html", "03 - Week 17 Discussion (First post due Thur. ).html", "04 - Assignment- Entrepreneurship Interview,.html", "05 - Week 17 Module.html"]}, {"dir": "20 - Week 18 Contents -Dec 14-16", "items": ["03 - Week 18 Module.html"]}, {"dir": "21 - Entrepreneurship Resources", "items": ["01 - Growth Mindset Handout.html", "02 - ENTR Opportunity Canvas.pdf", "03 - Bus. Model Canvas.xls", "04 - business_model_canvas_poster.docx", "05 - Basic Financial Terms for Entrepreneurs.pdf", "06 - Understanding Your Business Financial Statements.pdf", "07 - Financial YouTube Videos - Resource with Links.docx", "08 - Financial Planning 101 article by D.Neiman.pdf", "09 - Risk Management.pdf", "10 - Pricing Exercises for Entrepreneurs.pdf", "11 - A Quick Guide to Breakeven Analysis.pdf", "12 - Conduct a Market Analysis _ Regions.pdf", "13 - Business_Plan_Worksheets.docx", "14 - Business Plan Presentation Template.html", "15 - Agencies to assist you start a business.pdf"]}], "syllabus": null}, {"folder": "ACCT1A", "name": "Financial Accounting", "code": "ACCT 1A", "modules": [{"dir": "01 - General Information", "items": ["02 - Office Hours - Fall 2026.html", "04 - Accounting 1A Syllabus Fall 2026 Thursday.pdf", "05 - Fall 2026 Schedules - Section 73137.pdf"]}, {"dir": "02 - Upload assignments here or in exam module - 180 points", "items": ["02 - How to submit homework packets.html", "03 - How to upload multiple pages into one PDF file.html", "04 - Exam 1 HWP Chapters 1 & 2 (Questions 1-8 due 82626).html", "05 - Exam 1 HWP Chapters 1 & 2 (Problems 1-2 due 9226).html", "06 - Exam 2 HWP Chapter 3 (Questions 1-14 due 91626).html", "07 - Exam 2 HWP Chapter 3 (Problems 1-3 due 92326).html", "08 - Exam 3 HWP Chapter 4 (due 10726).html", "09 - Exam 3 HWP Chapter 5 (due 101426).html", "10 - Exam 3 HWP Chapters 6 & 7 (due 102126).html", "11 - Exam 4 HWP Chapters 8 & 9 (due 11426).html", "12 - Exam 4 HWP Chapter 10 (due 111126).html", "13 - Final Exam HWP Chapter 11 & Chapter 12 (due 12226) - START EARLY!.html"]}, {"dir": "03 - Policy for late submission of homework packets", "items": ["01 - Policy for late submission of homework packets.html"]}, {"dir": "04 - In-class participation assignments - 120 points", "items": ["01 - Class Participation & Attendance 82726.html", "02 - Class Participation & Attendance 9326.html", "03 - Class Participation & Attendance 91726.html", "04 - Class Participation & Attendance 92426.html", "05 - Class Participation & Attendance 10826.html", "06 - Class Participation & Attendance 101526.html", "07 - Class Participation & Attendance 102226.html", "08 - Class Participation & Attendance 11526.html", "09 - Class Participation & Attendance 111226.html", "10 - Class Participation & Attendance 12326.html"]}, {"dir": "05 - Exam 1 Chapters 1 & 2 - 175 points (91026)", "items": ["02 - Videos to watch before starting Chapters 1 & 2.html", "03 - Video Summaries - the Shortened Series - Please read.html", "04 - Shortened Series Videos - Chapters 1 & 2.html", "06 - ACCT 1A - Ch. 1 & 2 - Basic FS Creation.pdf", "08 - Exam 1 HWP Chapters 1 & 2 (Questions 1-8 due 82626).html", "09 - Exam 1 HWP Chapters 1 & 2 (Problems 1-2 due 9226).html", "12 - Video Solutions - Practice Exam - Chapters 1 & 2.html"]}, {"dir": "06 - Exam 2 Chapter 3 - 175 points (100126)", "items": ["02 - Videos to watch before starting Chapter 3.html", "03 - Video Summaries - the Shortened Series - Please read.html", "04 - Shortened Series Videos - Chapter 3.html", "06 - ACCT 1A - Ch. 3 - Adjusting Entries.pdf", "08 - Exam 2 HWP Chapter 3 (Questions 1-14 due 91626).html", "09 - Exam 2 HWP Chapter 3 (Problems 1-3 due 92326).html", "12 - Video Solutions - Practice Exam - Chapter 3.html"]}, {"dir": "07 - Exam 3 Chapters 4, 5, 6, 7 - 175 points (102926)", "items": ["02 - Videos to watch before starting Chapter 4.html", "03 - Videos to watch before starting Chapter 5.html", "04 - Videos to watch before starting Chapters 6 & 7.html", "05 - Video Summaries - the Shortened Series - Please read.html", "06 - Shortened Series Videos - Chapter 4.html", "07 - Shortened Series Videos - Chapter 5.html", "08 - Shortened Series Videos - Chapter 6.html", "09 - Shortened Series Videos - Chapter 7.html", "11 - ACCT 1A - Ch. 4 - Inventory Purchases & Sales.pdf", "12 - ACCT 1A - Ch. 5 - Inventory Costing & Valuation.pdf", "13 - ACCT 1A - Ch. 6 & 7 - Cash & AR.pdf", "15 - Exam 3 HWP Chapter 4 (due 10726).html", "16 - Exam 3 HWP Chapter 5 (due 101426).html", "17 - Exam 3 HWP Chapters 6 & 7 (due 102126).html", "20 - Video Solutions - Practice Exam - Chapter 4.html", "22 - Video Solutions - Practice Exam - Chapter 5.html", "24 - Video Solutions - Practice Exam - Chapters 6 & 7.html", "25 - Exam Practice Packet Answers.pdf", "26 - Exam 3 Breakdown.pdf"]}, {"dir": "08 - Exam 4 Chapters 8, 9, 10 - 175 points (111926)", "items": ["02 - Videos to watch before starting Chapter 8.html", "03 - Videos to watch before starting Chapter 9.html", "04 - Videos to watch before starting Chapter 10.html", "05 - Video Summaries - the Shortened Series - Please read.html", "06 - Shortened Series Videos - Chapter 10.html", "08 - ACCT 1A - Ch. 8 - Non-current assets (PP&E).pdf", "09 - ACCT 1A - Ch. 9 - Current Liabilities.pdf", "10 - ACCT 1A - Ch. 10 - Non-current Liabilities (Bonds).pdf", "12 - Exam 4 HWP Chapters 8 & 9 (due 11426).html", "13 - Exam 4 HWP Chapter 10 (due 111126).html", "15 - Present Value Tables.pdf", "18 - Video Solutions - Practice Exam - Chapter 8.html", "20 - Video Solutions - Practice Exam - Chapters 9 & 10.html", "21 - Extra Credit Course Survey.html", "22 - Extra Credit Exam 4.html"]}, {"dir": "09 - Final Exam Chapters 11 & 12 - 175 points (cannot be dropped) (121026)", "items": ["02 - Videos to watch before starting Chapter 11.html", "03 - Videos to watch before starting Chapter 12.html", "05 - ACCT 1A - Ch. 11 - Owner's Equity.pdf", "06 - ACCT 1A - Ch. 12 - Cash Flows & Comprehensive Problem.pdf", "08 - Final Exam HWP Chapter 11 & Chapter 12 (due 12226) - START EARLY!.html", "11 - Video Solutions - Practice Exam - Chapter 11.html", "13 - Video Solutions - Practice Exam - Chapter 12.html", "14 - Final Exam Breakdown.pdf"]}], "syllabus": null}, {"folder": "MGT1", "name": "Introduction to Business", "code": "MGT 1", "modules": [{"dir": "01 - Syllabus", "items": ["01 - Tell Use About Yourself.html", "02 - MGT 1 Syllabus Fall 2026- T, 73225.pdf", "03 - About Dr. Mendola.pdf"]}, {"dir": "02 - Week 1 (Introduction & Chapter 1)", "items": ["01 - 1-MGT1-Ch1.pdf", "02 - Ch1 Taking Risks and Making Profits within the Dynamic Business Environment.html", "03 - Chapter 1 - Video.html"]}, {"dir": "03 - Week 2 (Chapters 1 & 2 )", "items": ["01 - 2-MGT1-Ch2.pdf", "02 - Ch2 Understanding Economics and How It Affects Business.html", "03 - Ch.02 Concept Video.html"]}, {"dir": "04 - Week 3 (Chapters 3 & 4)", "items": ["01 - 3-MGT1-Ch3 -1.pdf", "02 - Ch3 Doing Business in Global Markets.html", "03 - Ch3-Video Concept.html", "04 - 4-MGT1-Ch4.pdf", "05 - Ch4-Video Concept.html"]}, {"dir": "05 - Week 4 (Chapter 5)", "items": ["01 - 5-MGT1-Ch5.pdf", "02 - SmartBook Ch. 05 Forms of Business.html", "03 - Ch5-Video Concepts.html"]}, {"dir": "06 - Week 5 (Chapter 6)", "items": ["01 - MGT1-Sammy.pdf", "02 - 6-MGT1-Ch6.pdf", "03 - Ch6-Video Concept.html", "04 - SmartBook Ch. 06 Entrepreneurship.html"]}, {"dir": "07 - Week 6 (Chapters 7 & 8)", "items": ["01 - 7-MGT1-Ch7.pdf", "02 - Ch7-Video Concept.html", "03 - Ch7 Management and Leadership.html", "04 - 8-MGT1-Ch8.pdf", "05 - Ch8-Video Concept.html", "06 - Ch8 Structuring Organizations for Today’s Challenges.html"]}, {"dir": "08 - Week 7 (Chapter 9)", "items": ["01 - 9-MGT1-Ch9.pdf", "02 - Ch9-Video Concept.html", "03 - SmartBook Ch. 09 Production and Operations.html"]}, {"dir": "09 - Week 8 (Chapter 10)", "items": ["01 - 10-MGT1-Ch10.pdf", "02 - CH10-Video Concept.html", "03 - Ch10 Motivating Employees.html", "04 - MidTerm Chapters 1-10.html"]}, {"dir": "10 - Week 9 (Chapter 11 & 12)", "items": ["01 - 11-MGT1-Ch11.pdf", "02 - Ch11-Video Concept.html", "03 - Ch11 Human Resource - Finding and Keeping the Best Employees.html", "04 - 12-MGT1-Ch12.pdf", "05 - Ch12-Video Concept.html", "06 - Ch12 Dealing with Employee–Management Issues.html"]}, {"dir": "11 - Week 10 (Chapter 13)", "items": ["01 - 13-MGT1-Ch13.pdf", "02 - Ch13-Video Concept.html", "03 - Ch13 Marketing Helping Buyers Buy.html"]}, {"dir": "12 - Week 11 (Chapter 14)", "items": ["01 - 14-MGT1-Ch14.pdf", "02 - Ch14-Video Concept.html", "03 - MGT1-LinkedinWeChat Marketing Project.pdf", "04 - Ch14 Developing and Pricing Goods and Services.html", "05 - LinkedIn or WeChat Assignment- 25 pts.html"]}, {"dir": "13 - Week 12 (Chapter 15 & 16)", "items": ["01 - 15-MGT1-Ch15.pdf", "02 - Ch15-Video Concept.html", "03 - Ch15 Distributing Products.html", "04 - 16-MGT1-Ch16.pdf", "05 - Ch16-Video Concept.html", "06 - Ch16 Using Effective Promotions.html"]}, {"dir": "14 - Week 13 (Chapter 17)", "items": ["01 - 17-MGT1-Ch17.pdf", "02 - Ch17-Video Concept.html", "03 - Ch17 Understanding Accounting and Financial Information.html"]}, {"dir": "15 - Week 14 (Chapter 18)", "items": ["01 - 18-MGT1-Ch18.pdf", "02 - Ch18-Video Concept.html", "03 - Ch18 Financial Management.html"]}, {"dir": "16 - Week 15 (Chapter 19)", "items": ["01 - 19-MGT1-Ch19.pdf", "02 - Ch19-Video Concept.html", "03 - Ch19 Using Securities Markets for Financing & Investing Opportunities.html"]}, {"dir": "17 - Week 16 (Chapter 20)", "items": ["01 - 20-MGT1-Ch20.pdf", "02 - Ch20-Video Concept.html", "03 - Ch 20 Money, Financial Institutions, and the Federal Reserve.html"]}, {"dir": "18 - Week 17-Final Exam", "items": ["01 - Final Chapters 1-20.html"]}, {"dir": "Other Pages", "items": ["Class Schedule and Calendar.html", "Class.html", "COGS Video.html", "Course Improvement Feedback.html", "Entrepreneurship Program Survey.html", "National Bank Key Activity video.html", "Non Disclosure Agreement.html", "Opportunity Canvas.html", "Picking Channel Partners.html", "Prof. Mendola's Bio.html", "Reading Assignment-1.html", "Reading Assignment-3.html", "Reading Assignment-4.html", "Reading Assignment-5.html", "Reading Assignment-6.html", "Reading Assignment.html", "Textbook.html", "The Empathy map.html", "Using Connect.html", "Week 5 Discussion (429 - 55)-2.html", "Week 5 Discussion (429 - 55).html", "Week 6 Discussion (56 - 512)-2.html", "Week 6 Discussion (56 - 512).html"]}], "syllabus": "00 - Syllabus.html"}];
+const CAL = {"ENTR160":[["Online Orientation","2026-08-21T06:59",5,"graded",1,"a"],["Canvas Hunt","2026-08-22T06:59",10,"graded",1,"a"],["Screen Shot - HP LIFE","2026-08-25T06:59",0,"graded",1,"a"],["Student Introductions Discussion, 15 pts.","2026-08-25T06:59",15,"graded",1,"d"],["Instructor Video Lecture- Entrepreneurial Mindset","2026-08-29T06:59",5,"unsubmitted",1,"a"],["HP-Life Success Mindset Certificate","2026-09-01T06:59",15,"graded",1,"a"],["HP-LIFE -Design Thinking","2026-09-05T06:59",15,"graded",1,"a"],["Assignment-Personal Entrepreneurial Skills Assessment (PESA)","2026-09-08T06:59",25,"graded",1,"a"],["HP-LIFE Social Entrepreneurship","2026-09-12T06:59",15,"graded",1,"a"],["Instructor Video Lecture Assignment- Opportunity Canvas","2026-09-12T06:59",5,"unsubmitted",1,"a"],["Assignment-Opportunity Worksheet & Canvas, SLO 3","2026-09-15T06:59",25,"graded",1,"a"],["Sign up for Pronto","2026-09-15T06:59",1,"graded",0,"a"],["HP-LIFE Unique Value Proposition,","2026-09-19T06:59",15,"graded",1,"a"],["Instructor Video Lecture- Business Model Canvas","2026-09-19T06:59",5,"unsubmitted",1,"a"],["Sample Quiz (Remotely Proctored)","2026-09-22T06:59",0,"graded",1,"q"],["Techstars - Build Your Lean Canvas","2026-09-22T06:59",25,"graded",1,"q"],["HP-Life Your Target Audience","2026-09-26T06:59",15,"graded",1,"a"],["ENTR 160 Exam 1 (Remotely Proctored)","2026-09-29T06:59",70,"graded",1,"q"],["HP-LIFE Marketing- Benefit vs Features","2026-10-03T06:59",15,"graded",1,"a"],["Instructor Video Lecture-Channels, Benefits","2026-10-03T06:59",5,"unsubmitted",1,"a"],["Assignment- Channels (GROUP ASSIGNMENT) First post to the Pronto group","2026-10-06T06:59",25,"graded",1,"a"],["HP-LIFE Social Media Marketing","2026-10-06T06:59",15,"graded",1,"a"],["HP-LIFE- Strategic Planning","2026-10-10T06:59",15,"graded",1,"a"],["Instructor Video Lecture- Planning","2026-10-10T06:59",5,"unsubmitted",1,"a"],["HP-LIFE- Starting a Small Business","2026-10-13T06:59",15,"graded",1,"a"],["Michelson - Foundations of Patent Protection","2026-10-13T06:59",25,"graded",1,"q"],["HP-LIFE -Customer Relationship Management-CRM,","2026-10-17T06:59",15,"graded",1,"a"],["HP-LIFE -Effective Presentations","2026-10-20T06:59",15,"graded",1,"a"],["The Networking Badge","2026-10-20T06:59",20,"graded",1,"q"],["Instructor Video Lecture Assignment- Human Resources","2026-10-24T06:59",5,"unsubmitted",1,"a"],["HP-LIFE Effective Leadership certificate","2026-10-27T06:59",15,"graded",1,"a"],["Step by Step Guide to Starting a Company - Part 1","2026-10-27T06:59",25,"graded",1,"q"],["HP- LIFE - The Art of Sales","2026-10-31T06:59",15,"graded",1,"a"],["Assignment - Business Structure (GROUP ASSIGNMENT)- First post to Pronto","2026-11-03T07:59",25,"graded",1,"a"],["Assignment-Elevator Pitch","2026-11-03T07:59",25,"graded",1,"a"],["HP- LIFE - Selling Online","2026-11-07T07:59",15,"graded",1,"a"],["Instructor Audio Lecture Assignment- Pricing","2026-11-07T07:59",5,"unsubmitted",1,"a"],["ENTR 160 Exam 2 (Remotely Proctored)","2026-11-10T07:59",70,"graded",1,"q"],["HP-LIFE Basics of Finance certificate","2026-11-14T07:59",15,"graded",1,"a"],["GROUP Assignment- Break-Even Analysis - (First post to Pronto group discussion)","2026-11-17T07:59",25,"graded",1,"a"],["HP-LIFE Profit and Loss certificate","2026-11-21T07:59",15,"graded",1,"a"],["Instructor Video Lecture- Financial Planning","2026-11-21T07:59",5,"unsubmitted",1,"a"],["TED 003 General Activity 2 Quiz","2026-11-24T07:59",0,"graded",1,"q"],["HP-LIFE Cash Flow certificate","2026-11-28T07:59",15,"graded",1,"a"],["Instructor Lecture- Accounting/Financial Statements Assignment Instructions","2026-11-28T07:59",5,"unsubmitted",1,"a"],["Assignment-Financial Worksheet","2026-12-01T07:59",25,"graded",1,"a"],["HP-LIFE Finding Funding certificate","2026-12-05T07:59",15,"graded",1,"a"],["EXTRA CREDIT OPPORTUNITIES","2026-12-12T07:59",0,"graded",1,"a"],["HP-LIFE Sales Forecasting","2026-12-12T07:59",15,"graded",1,"a"],["Assignment- Entrepreneurship Interview,","2026-12-15T07:59",25,"graded",1,"a"],["ENTR 160 Exam 3 - Available starting on Sunday (Remotely Proctored)","2026-12-17T07:59",70,"unsubmitted",0,"q"],["Student Class Survey - Extra Credit 5 pts","2026-12-17T07:59",0,"unsubmitted",0,"q"]],
+"ACCT1A":[["Exam 1 HWP Chapters 1 & 2 (Questions 1-8 due 8/26/26)","2026-08-27T06:59",15,"graded",1,"a"],["Class Participation & Attendance 8/27/26","2026-08-27T19:00",10,"graded",1,"a"],["Exam 1 HWP Chapters 1 & 2 (Problems 1-2 due 9/2/26)","2026-09-03T06:59",15,"graded",1,"a"],["Class Participation & Attendance 9/3/26","2026-09-03T15:00",10,"graded",0,"a"],["Exam 1: Chapters 1 & 2 (in person N3.111) 9/10/26 8AM-9:50AM","2026-09-10T17:00",175,"graded",1,"a"],["Exam 2 HWP Chapter 3 (Questions 1-14 due 9/16/26)","2026-09-17T06:59",15,"graded",1,"a"],["Class Participation & Attendance 9/17/26","2026-09-17T15:00",10,"graded",0,"a"],["Exam 2 HWP Chapter 3 (Problems 1-3 due 9/23/26)","2026-09-24T06:59",15,"graded",1,"a"],["Class Participation & Attendance 9/24/26","2026-09-24T15:00",10,"graded",0,"a"],["Exam 2: Chapter 3 (in person N3.111) 10/01/26 8AM-9:50AM","2026-10-01T17:00",175,"graded",1,"a"],["Exam 3 HWP Chapter 4 (due 10/7/26)","2026-10-08T06:59",15,"graded",1,"a"],["Class Participation & Attendance 10/8/26","2026-10-08T15:00",10,"graded",0,"a"],["Exam 3 HWP Chapter 5 (due 10/14/26)","2026-10-15T06:59",15,"graded",1,"a"],["Class Participation & Attendance 10/15/26","2026-10-15T15:00",10,"graded",0,"a"],["Exam 3 HWP Chapters 6 & 7 (due 10/21/26)","2026-10-22T06:59",15,"graded",1,"a"],["Class Participation & Attendance 10/22/26","2026-10-22T15:00",10,"graded",0,"a"],["Exam 3: Chapters 4, 5, 6, 7 (in person N3.111) 10/29/26 8AM-9:50AM","2026-10-29T17:00",175,"graded",1,"a"],["Exam 4 HWP Chapters 8 & 9 (due 11/4/26)","2026-11-05T07:59",15,"graded",1,"a"],["Class Participation & Attendance 11/5/26","2026-11-05T16:00",10,"graded",0,"a"],["Exam 4 HWP Chapter 10 (due 11/11/26)","2026-11-12T07:59",15,"graded",1,"a"],["Class Participation & Attendance 11/12/26","2026-11-12T16:00",10,"graded",0,"a"],["Exam 4: Chapters 8, 9, 10 (in person N3.111) 11/19/26 8AM-9:50AM","2026-11-19T18:00",175,"graded",1,"a"],["Extra Credit Exam 4","2026-11-21T07:59",0,"graded",1,"a"],["Extra Credit: Course Survey","2026-12-02T07:59",0,"graded",0,"a"],["Final Exam HWP Chapter 11 & Chapter 12 (due 12/2/26) - START EARLY!","2026-12-03T07:59",45,"graded",1,"a"],["Class Participation & Attendance 12/3/26","2026-12-03T16:00",30,"graded",0,"a"],["Final Exam Chapters 11 & 12 (in person N3.111) 12/10/26 8AM-9:50AM","2026-12-10T18:00",175,"unsubmitted",1,"a"]],
+"MGT1":[["Tell Use About Yourself","2026-09-01T06:59",25,"graded",1,"d"],["LinkedIn or WeChat Assignment- 25 pts","2026-11-05T07:59",25,"graded",1,"a"],["Ch 20: Money, Financial Institutions, and the Federal Reserve","2026-12-17T06:59",25,"unsubmitted",0,"a"],["MidTerm Chapters 1-10","2026-12-17T06:59",50,"graded",0,"a"],["Final Chapters 1-20","2026-12-17T07:59",100,"unsubmitted",0,"a"]],
+"ann":[["MGT1- All assignments and Videos available NOW","MGT1","2026-12-16T16:41"],["MGT1-Final Exam tonight","MGT1","2026-12-16T01:21"],["Entrepreneur Interview assignment","ENTR160","2026-12-03T17:00"],["Exam 4 Review","ACCT1A","2026-12-03T15:29"],["Tonight we are live on campus and ZOOM available","MGT1","2026-12-02T01:12"],["Exam 4 Graded","ACCT1A","2026-11-25T23:23"]]}
+;
+const META = {ENTR160:{color:"#9b4f96",sec:"202670_ENTR160_72556",full:"Entrepreneurship: Managing Your Business - 72556"},
+              ACCT1A:{color:"#0b7a75",sec:"202670_ACCT1A_73137",full:"Financial Accounting - 73137"},
+              MGT1:{color:"#c75a1c",sec:"202670_MGT1_73225",full:"Introduction to Business - 73225"}};
+// Logo: put your image next to this file and set its name here. If the file is missing, "IVC" text is shown instead.
+const LOGO = "logo-cropped.png";
+const TODAY = new Date(2026,11,16);
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const enc = p => p.split("/").map(encodeURIComponent).join("/");
+const label = f => f.replace(/^\d+ - /, "").replace(/\.(html|pdf|png|docx|xls|xlsx)$/i, "").replace(/\.$/, "");
+const ext = f => (f.match(/\.([a-z0-9]+)$/i) || [,""])[1].toLowerCase();
+const byFolder = f => COURSES.find(c => c.folder === f);
+const ICON = {
+  doc:'<svg viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/></svg>',
+  page:'<svg viewBox="0 0 24 24"><path d="M6 3h12v18H6z"/><path d="M9 8h6M9 11h6M9 14h4"/></svg>',
+  asg:'<svg viewBox="0 0 24 24"><path d="M5 4h10v16H5z"/><path d="M8 8h4M8 11h4M8 14h2"/><path d="M14 17l5.5-5.5 1.5 1.5L15.5 18.5H14z"/></svg>',
+  ann:'<svg viewBox="0 0 24 24"><path d="M3 10v4h3l7 4V6L6 10z"/><path d="M6 14l1.5 5h2.5l-1-4.5"/><path d="M16 9.5a3.5 3.5 0 0 1 0 5"/></svg>',
+  link:'<svg viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>',
+  img:'<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="1"/><circle cx="9" cy="10" r="1.6"/><path d="M4 18l5-5 4 4 3-3 4 4"/></svg>',
+  disc:'<svg viewBox="0 0 24 24"><path d="M4 5h12v9H9l-4 3v-3H4z"/><path d="M16 9h4v8h-1v3l-3-3h-5v-3"/></svg>',
+  folder:'<svg viewBox="0 0 24 24"><path d="M3 6h7l2 2h9v11H3z"/></svg>'
+};
+function itemIcon(f){ const e=ext(f), n=f.toLowerCase();
+  if (f==="Links.html") return ICON.link;
+  if (e==="png") return ICON.img;
+  if (e!=="html") return ICON.doc;
+  if (/discussion/.test(n)) return ICON.disc;
+  if (/assignment|hwp|participation|certificate|lecture|exam|hp-life|hp- life|ted 0/.test(n)) return ICON.asg;
+  return ICON.page; }
+function crumbs(parts){ document.title = parts[parts.length-1][0];
+  $("#top").innerHTML = (parts.length>1?'<span class="burger"></span>':'') + parts.map((p,i)=> p[1] && i<parts.length-1 ? `<a href="${p[1]}">${esc(p[0])}</a>` : `<span>${esc(p[0])}</span>`).join('<span class="sep">&rsaquo;</span>'); }
+function setG(id){ document.querySelectorAll(".gbtn").forEach(b=>b.classList.toggle("on", b.id===id)); }
+const fmtDate = d => d.toLocaleString("en-US",{month:"short",day:"numeric"}) + " at " + d.toLocaleString("en-US",{hour:"numeric",minute:"2-digit"}).toLowerCase().replace(" ","");
+const utc = s => new Date(s+":00Z");
+
+let hidden = {}; try { hidden = JSON.parse(localStorage.getItem("todoHidden")||"{}"); } catch(e) {}
+function todoItems(){
+  const items=[];
+  CAL.ann.forEach(a=>{ const d=utc(a[2]); if (d>=new Date(2026,11,1)) items.push({k:"a"+a[0],ic:ICON.ann,n:a[0],c:a[1],m:fmtDate(d),d}); });
+  COURSES.forEach(({folder:c})=>(CAL[c]||[]).forEach(x=>{ const d=utc(x[1]);
+    if (d>=new Date(2026,11,1) && d<=new Date(2026,11,18)) items.push({k:c+x[0]+x[1],ic:ICON.asg,n:x[0],c,m:(x[2]?x[2]+" points  |  ":"")+(x[4]?"Closed":fmtDate(d)),d}); }));
+  items.sort((a,b)=>a.d-b.d);
+  return items.filter(i=>!hidden[i.k]);
+}
+// Undo/redo history for To Do dismissals. Entries are {k: key, n: display name}.
+const undoStack = [], redoStack = [];
+function setHidden(k, on){
+  if (on) hidden[k]=1; else delete hidden[k];
+  try{localStorage.setItem("todoHidden",JSON.stringify(hidden));}catch(e){}
+  // Re-render only the To Do panels so an open viewer or module state isn't reset.
+  document.querySelectorAll(".todo").forEach(el => el.outerHTML = todoHtml());
+}
+let toastTimer;
+function toast(msg, btnLabel, fn){
+  let t = $("#toast"); if (!t){ t=document.createElement("div"); t.id="toast"; t.className="toast"; t.setAttribute("role","status"); document.body.appendChild(t); }
+  t.innerHTML = `<span>${esc(msg)}</span><button onclick="${fn}()">${btnLabel}</button>`;
+  t.classList.add("show"); clearTimeout(toastTimer); toastTimer = setTimeout(()=>t.classList.remove("show"), 5000);
+}
+window.hideTodo = k => {
+  if (hidden[k]) return;
+  const it = todoItems().find(i=>i.k===k);
+  undoStack.push({k, n: it ? it.n : k}); redoStack.length = 0;
+  setHidden(k, true); toast(`Dismissed "${undoStack[undoStack.length-1].n}"`, "Undo", "todoUndo");
+};
+window.todoUndo = () => { const e=undoStack.pop(); if(!e) return;
+  redoStack.push(e); setHidden(e.k, false); toast(`Restored "${e.n}"`, "Redo", "todoRedo"); };
+window.todoRedo = () => { const e=redoStack.pop(); if(!e) return;
+  undoStack.push(e); setHidden(e.k, true); toast(`Dismissed "${e.n}"`, "Undo", "todoUndo"); };
+document.addEventListener("keydown", e => {
+  if (!(e.ctrlKey||e.metaKey) || e.altKey) return;
+  if (e.target.closest && e.target.closest("input,textarea,select,[contenteditable]")) return; // keep native text undo
+  const key = e.key.toLowerCase();
+  if (key==="z" && !e.shiftKey){ e.preventDefault(); todoUndo(); }
+  else if (key==="y" || (key==="z" && e.shiftKey)){ e.preventDefault(); todoRedo(); }
+});
+const sideLogo = () => `<div class="slogo"><img src="${enc(LOGO)}" alt="Logo" onerror="this.parentNode.remove()"></div>`;
+$(".badge").insertAdjacentHTML("afterbegin", `<img src="${enc(LOGO)}" alt="IVC" onerror="this.remove()">`);
+function todoHtml(){ const it=todoItems();
+  return `<div class="todo"><h2><span>To Do</span><span class="ur"><button onclick="todoUndo()" title="Undo (Ctrl+Z)" aria-label="Undo"${undoStack.length?"":" disabled"}>&#8630;</button><button onclick="todoRedo()" title="Redo (Ctrl+Y)" aria-label="Redo"${redoStack.length?"":" disabled"}>&#8631;</button></span></h2>${it.length?it.map(i=>`<div class="ti">${i.ic}<div class="b"><a class="n" href="#/c/${i.c}">${esc(i.n)}</a><div class="cr">${esc(META[i.c].full)}</div><div class="m">${esc(i.m)}</div></div><span class="x" title="Ignore" onclick="hideTodo(decodeURIComponent('${encodeURIComponent(i.k)}'))">&times;</span></div>`).join(""):'<div class="m" style="color:#6b7780">Nothing for now</div>'}</div>`; }
+
+function dashboard(){
+  setG("g-dash"); crumbs([["Dashboard"]]);
+  $("#body").innerHTML = `<div class="content"><div class="hd"><h1>Dashboard</h1><span class="dots">&#8942;</span></div><div class="cards">${COURSES.map(c=>{const m=META[c.folder];return `
+    <a class="card" href="#/c/${c.folder}">
+      <div class="band" style="background:${m.color}"><span class="dt">&#8942;</span></div>
+      <div class="info"><div class="t" style="color:${m.color}">${esc(m.full)}</div><div class="c">${esc(m.sec)}</div><div class="s">Fall 2026 IVC</div></div>
+      <div class="ics"><span onclick="event.preventDefault();location.hash='#/c/${c.folder}/ann'">${ICON.ann}</span><span onclick="event.preventDefault();location.hash='#/c/${c.folder}/grades'">${ICON.asg}</span><span onclick="event.preventDefault();location.hash='#/c/${c.folder}'">${ICON.folder}</span></div>
+    </a>`}).join("")}</div></div><div class="side">${sideLogo()}${todoHtml()}</div>`;
+}
+
+function coursesList(){
+  setG("g-courses"); crumbs([["All Courses"]]);
+  $("#body").innerHTML = `<div class="content"><h1>All Courses</h1><table class="list"><tr><th>Course</th><th>Nickname</th><th>Term</th><th>Enrolled as</th><th>Published</th></tr>${COURSES.map(c=>`<tr><td><span style="display:inline-block;width:10px;height:10px;background:${META[c.folder].color};border-radius:2px;margin-right:8px"></span><a href="#/c/${c.folder}">${esc(META[c.folder].full)}</a></td><td></td><td>Fall 2026 IVC</td><td>Student</td><td>Yes</td></tr>`).join("")}</table></div>`;
+}
+
+// ---- Calendar: Month / Week / Agenda views, mini calendar, course toggles ----
+const CAL_COURSES = COURSES.map(c=>c.folder);
+const DOW = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+const store = (k,v) => { try{localStorage.setItem(k,JSON.stringify(v));}catch(e){} };
+let calView = "month"; try { const v=JSON.parse(localStorage.getItem("calView")); if (["month","week","agenda"].includes(v)) calView=v; } catch(e) {}
+let calOff = {}; try { calOff = JSON.parse(localStorage.getItem("calOff")||"{}"); } catch(e) {}
+let calDate = new Date(TODAY);
+const addDays = (d,n) => new Date(d.getFullYear(), d.getMonth(), d.getDate()+n);
+const dkey = d => d.toDateString();
+const sameDay = (a,b) => dkey(a)===dkey(b);
+const weekStart = d => addDays(d, -d.getDay());
+const monthRows = (y,m) => Math.ceil((new Date(y,m,1).getDay() + new Date(y,m+1,0).getDate()) / 7);
+// "10:59p", "8a"; 11:59pm (end-of-day due date) is left out unless always is set, as Canvas does.
+function tShort(d, always){ let h=d.getHours(), m=d.getMinutes(); if (h===23 && m===59 && !always) return "";
+  const ap = h<12 ? "a" : "p"; h = h%12 || 12; return h + (m ? ":"+String(m).padStart(2,"0") : "") + ap; }
+function calEvents(){ const out=[];
+  CAL_COURSES.forEach(c=>{ if (!calOff[c]) (CAL[c]||[]).forEach(x=>out.push({c, n:x[0], d:utc(x[1]), done:x[3]==="graded", type:x[5]})); });
+  return out.sort((a,b)=>a.d-b.d); }
+function byDay(evs){ const m={}; evs.forEach(e=>(m[dkey(e.d)]=m[dkey(e.d)]||[]).push(e)); return m; }
+const evIcon = e => e.type==="d" ? ICON.disc : ICON.asg;
+function evHtml(e){ const t=tShort(e.d), col=META[e.c].color;
+  return `<a class="ev${e.done?" done":""}" href="#/c/${e.c}" style="color:${col};border-color:${col}" title="${esc(e.n)} (${esc(fmtDate(e.d))})">${evIcon(e)}${t?`<span class="tm">${t}</span>`:""}<span class="nm">${esc(e.n)}</span></a>`; }
+
+window.calSetView = v => { calView=v; store("calView",v); calendar(); };
+window.calToday = () => { calDate = new Date(TODAY); calendar(); };
+window.calMove = n => { calDate = calView==="week" ? addDays(calDate,7*n) : new Date(calDate.getFullYear(), calDate.getMonth()+n, 1); calendar(); };
+window.calMini = n => { calDate = new Date(calDate.getFullYear(), calDate.getMonth()+n, 1); calendar(); };
+window.calGo = (y,m,d) => { calDate = new Date(y,m,d); calendar(); };
+window.calToggle = c => { if (calOff[c]) delete calOff[c]; else calOff[c]=1; store("calOff",calOff); calendar(); };
+window.calSec = b => { b.classList.toggle("open"); b.nextElementSibling.hidden = !b.classList.contains("open"); };
+
+function calTitle(){
+  if (calView==="month") return calDate.toLocaleString("en-US",{month:"long",year:"numeric"});
+  if (calView==="agenda") return calDate.toLocaleDateString("en-US",{month:"long",day:"numeric",year:"numeric"});
+  const s=weekStart(calDate), e=addDays(s,6), md=d=>d.toLocaleDateString("en-US",{month:"short",day:"numeric"});
+  if (s.getFullYear()!==e.getFullYear()) return `${md(s)}, ${s.getFullYear()} – ${md(e)}, ${e.getFullYear()}`;
+  return `${md(s)} – ${s.getMonth()===e.getMonth() ? e.getDate() : md(e)}, ${e.getFullYear()}`;
+}
+function monthGrid(evs){
+  const y=calDate.getFullYear(), m=calDate.getMonth(), start=weekStart(new Date(y,m,1)), by=byDay(evs);
+  let cells=""; for (let i=0; i<monthRows(y,m)*7; i++){ const d=addDays(start,i);
+    cells += `<div class="mc${d.getMonth()!==m?" out":""}${sameDay(d,TODAY)?" today":""}"><div class="dn">${d.getDate()}</div>${(by[dkey(d)]||[]).map(evHtml).join("")}</div>`; }
+  return `<div class="mhead7">${DOW.map(x=>`<div>${x}</div>`).join("")}</div><div class="mcells">${cells}</div>`;
+}
+function weekGrid(evs){
+  const s=weekStart(calDate), by=byDay(evs); let h="", c="";
+  for (let i=0; i<7; i++){ const d=addDays(s,i), t=sameDay(d,TODAY);
+    h += `<div${t?' class="today"':""}>${DOW[i]} ${d.getDate()}</div>`;
+    c += `<div class="mc${t?" today":""}">${(by[dkey(d)]||[]).map(evHtml).join("")}</div>`; }
+  return `<div class="mhead7">${h}</div><div class="mcells wk">${c}</div>`;
+}
+function agendaList(evs){
+  const from=new Date(calDate.getFullYear(), calDate.getMonth(), calDate.getDate()), list=evs.filter(e=>e.d>=from), by=byDay(list);
+  const days=[...new Set(list.map(e=>dkey(e.d)))];
+  if (!days.length) return '<div class="empty">No upcoming events</div>';
+  return days.map(k=>{ const d=by[k][0].d;
+    return `<div class="ag-day"><div class="dt${sameDay(d,TODAY)?" today":""}">${d.toLocaleDateString("en-US",{weekday:"short",month:"short",day:"numeric"})}</div><div class="its">${by[k].map(e=>
+      `<a class="ag-it${e.done?" done":""}" href="#/c/${e.c}" style="color:${META[e.c].color}">${evIcon(e)}<span class="tm">${tShort(e.d,true)}</span><span class="nm">${esc(e.n)}</span><span class="cn">${esc(META[e.c].full)}</span></a>`).join("")}</div></div>`; }).join("");
+}
+function miniCal(evs){
+  const y=calDate.getFullYear(), m=calDate.getMonth(), start=weekStart(new Date(y,m,1)), has=new Set(evs.map(e=>dkey(e.d)));
+  let g=""; for (let i=0; i<monthRows(y,m)*7; i++){ const d=addDays(start,i);
+    g += `<button class="${d.getMonth()!==m?"out ":""}${has.has(dkey(d))?"has ":""}${sameDay(d,TODAY)?"today":""}" onclick="calGo(${d.getFullYear()},${d.getMonth()},${d.getDate()})"><span>${d.getDate()}</span></button>`; }
+  return `<div class="mini"><div class="mini-h"><button onclick="calMini(-1)" aria-label="Previous month">&lsaquo;</button><span>${new Date(y,m,1).toLocaleString("en-US",{month:"long",year:"numeric"})}</span><button onclick="calMini(1)" aria-label="Next month">&rsaquo;</button></div><div class="mini-g">${g}</div></div>`;
+}
+function calendar(){
+  setG("g-cal"); crumbs([["Calendar"]]);
+  const evs = calEvents();
+  const main = calView==="week" ? weekGrid(evs) : calView==="agenda" ? agendaList(evs) : monthGrid(evs);
+  $("#body").innerHTML = `<div class="calmain">
+      <div class="calbar"><button class="cbtn" onclick="calToday()">Today</button><button class="cbtn ic" onclick="calMove(-1)" aria-label="Previous">&larr;</button><button class="cbtn ic" onclick="calMove(1)" aria-label="Next">&rarr;</button><h2>${calTitle()}</h2>
+        <div class="seg">${[["week","Week"],["month","Month"],["agenda","Agenda"]].map(v=>`<button class="cbtn${calView===v[0]?" on":""}" onclick="calSetView('${v[0]}')">${v[1]}</button>`).join("")}</div></div>
+      ${main}</div>
+    <div class="calside">${miniCal(evs)}
+      <div class="calsec"><button class="calsec-h open" onclick="calSec(this)"><span class="ar">&#9654;</span>CALENDARS</button><div>${CAL_COURSES.map(c=>
+        `<button class="cl" onclick="calToggle('${c}')" aria-pressed="${!calOff[c]}"><span class="box" style="border-color:${META[c].color};background:${calOff[c]?"#fff":META[c].color}"></span>${esc(META[c].full)}</button>`).join("")}</div></div>
+      <div class="calsec"><button class="calsec-h" onclick="calSec(this)"><span class="ar">&#9654;</span>UNDATED</button><div class="und" hidden>No undated items</div></div>
+    </div>`;
+}
+
+// ---- Grades: built from each course's Grades.html (data extracted into GRADES below) ----
+const GRADES = {"ENTR160":{"cur":"84.56% (B)","fin":"84.56% (B)","saved":"ÖN İZLEME: seneye hedef, gerçek not değil","groups":["Assignments","Assignments","Assignments","Video Lecture Assignments","CTE - Assignments","HP Life","Test","Survey","Discussion","Imported Assignments"],"rows":[{"n":"Instructor Audio Lecture Assignment- Pricing","g":"Video Lecture Assignments","gi":3,"due":"Nov 6, 2026, 11:59 PM","s":"5","m":"5","st":"","cm":[]},{"n":"Instructor Lecture- Accounting/Financial Statements Assignment Instructions","g":"Video Lecture Assignments","gi":3,"due":"Nov 27, 2026, 11:59 PM","s":"5","m":"5","st":"","cm":[]},{"n":"Instructor Video Lecture Assignment- Human Resources","g":"Video Lecture Assignments","gi":3,"due":"Oct 23, 2026, 11:59 PM","s":"5","m":"5","st":"","cm":[]},{"n":"Instructor Video Lecture Assignment- Opportunity Canvas","g":"Video Lecture Assignments","gi":3,"due":"Sep 11, 2026, 11:59 PM","s":"5","m":"5","st":"","cm":[]},{"n":"Instructor Video Lecture- Business Model Canvas","g":"Video Lecture Assignments","gi":3,"due":"Sep 18, 2026, 11:59 PM","s":"5","m":"5","st":"","cm":[]},{"n":"Instructor Video Lecture- Entrepreneurial Mindset","g":"Video Lecture Assignments","gi":3,"due":"Aug 28, 2026, 11:59 PM","s":"5","m":"5","st":"","cm":[]},{"n":"Instructor Video Lecture- Financial Planning","g":"Video Lecture Assignments","gi":3,"due":"Nov 20, 2026, 11:59 PM","s":"5","m":"5","st":"","cm":[]},{"n":"Instructor Video Lecture- Planning","g":"Video Lecture Assignments","gi":3,"due":"Oct 9, 2026, 11:59 PM","s":"5","m":"5","st":"","cm":[]},{"n":"Instructor Video Lecture-Channels, Benefits","g":"Video Lecture Assignments","gi":3,"due":"Oct 2, 2026, 11:59 PM","s":"5","m":"5","st":"","cm":[]},{"n":"Assignment - Business Structure (GROUP ASSIGNMENT)- First post to Pronto due THUR - SLO 2","g":"CTE - Assignments","gi":4,"due":"Nov 2, 2026, 11:59 PM","s":"25","m":"25","st":"","cm":[{"a":"Suzan Stavitsky","t":"Dila and I worked on the project together, we completed all of the parts together and had equal work and input in the process. I have attached a pdf for a membership agreement and also provided a link to a website where we can find one to use."},{"a":"Dila Tarlaci","t":"I learned that an LLC is a good choice for a small business because it’s cheap, simple, and protects your personal money. What surprised me most was California’s $800 yearly tax, even if you make no money. I also learned that partners should agree on profit split and how to handle disagreements before starting."},{"a":"John Russo","t":"Your group did a good job with the forms of business assignment but see my comments on your submission"}]},{"n":"Assignment- Channels (GROUP ASSIGNMENT) First post to the Pronto group due Thursday  (SLO 7)","g":"CTE - Assignments","gi":4,"due":"Oct 5, 2026, 11:59 PM","s":"25","m":"25","st":"","cm":[{"a":"John Russo","t":"It looks as though you did not participate in this assignment"}]},{"n":"Assignment- Entrepreneurship Interview,","g":"CTE - Assignments","gi":4,"due":"Dec 14, 2026, 11:59 PM","s":"25","m":"25","st":"","cm":[]},{"n":"Assignment-Elevator Pitch","g":"CTE - Assignments","gi":4,"due":"Nov 2, 2026, 11:59 PM","s":"25","m":"25","st":"","cm":[{"a":"Dila Tarlaci","t":"1. Hook: What if your coffee shop felt like walking into a fantasy tavern?\n\n2. Why: I’m a student at IVC, and I’m building a café called KOHFEE. It started as a project in my high school economics class, and I never let it go.\n\n3. Unique: KOHFEE mixes coffee, board games, and books, all with a dark fantasy feel. You can play over forty games for free with any drink, and we even have a tea called the Wizard’s Elixir that changes color when you add lemon.\n\n4. Help them: It’s a place to relax, study, or meet new people. And on your birthday, your name goes up on our birthday board, with a free cookie waiting for you.\n\n5. Call to action: I’m planning to open in Irvine. If this sounds like your kind of place, I’d love to hear what you’d want on the menu. Thank you!"},{"a":"John Russo","t":"Good job with your elevator pitch The opening is attention grabbing and the voice inflection and enthusiasm keeps the attention of the listener"}]},{"n":"Assignment-Financial Worksheet","g":"CTE - Assignments","gi":4,"due":"Nov 30, 2026, 11:59 PM","s":"25","m":"25","st":"","cm":[]},{"n":"Assignment-Opportunity Worksheet & Canvas, SLO 3","g":"CTE - Assignments","gi":4,"due":"Sep 14, 2026, 11:59 PM","s":"25","m":"25","st":"","cm":[]},{"n":"Assignment-Personal Entrepreneurial Skills Assessment (PESA)","g":"CTE - Assignments","gi":4,"due":"Sep 7, 2026, 11:59 PM","s":"25","m":"25","st":"","cm":[{"a":"John Russo","t":"good job and understanding your entrepreneurial mindset"}]},{"n":"Canvas Hunt","g":"CTE - Assignments","gi":4,"due":"Aug 21, 2026, 11:59 PM","s":"10","m":"10","st":"","cm":[]},{"n":"EXTRA CREDIT OPPORTUNITIES","g":"CTE - Assignments","gi":4,"due":"Dec 11, 2026, 11:59 PM","s":"0","m":"0","st":"Missing","cm":[]},{"n":"FINAL GRADE","g":"CTE - Assignments","gi":4,"due":"","s":null,"m":"0","st":"","cm":[]},{"n":"GROUP Assignment- Break-Even Analysis - (First post to Pronto group discussion  due THUR)","g":"CTE - Assignments","gi":4,"due":"Nov 16, 2026, 11:59 PM","s":"25","m":"25","st":"","cm":[{"a":"Dila Tarlaci","t":"In this assignment I learned how to find the break-even point. First you add up the fixed costs, then you find how much money you keep from each unit after the variable costs, and you divide. I also learned that to find the units for a target profit you just add the profit to the fixed costs before dividing. What surprised me was how much a small price cut changes things, because lowering the price by a few dollars meant we had to sell a lot more units. Making the graph helped me too, since I could see the point where revenue passes total cost. Working with my group was useful because we compared our answers and they all matched, so we felt sure about our numbers."},{"a":"John Russo","t":"Your group did a good job in understanding and calculating the break-even for this assignment"}]},{"n":"Michelson - Foundations of Patent Protection","g":"CTE - Assignments","gi":4,"due":"Oct 12, 2026, 11:59 PM","s":"25","m":"25","st":"","cm":[]},{"n":"Online Orientation","g":"CTE - Assignments","gi":4,"due":"Aug 20, 2026, 11:59 PM","s":"5","m":"5","st":"","cm":[]},{"n":"Sample Quiz (Remotely Proctored)","g":"CTE - Assignments","gi":4,"due":"Sep 21, 2026, 11:59 PM","s":"0","m":"0","st":"Missing","cm":[]},{"n":"Step by Step Guide to Starting a Company - Part 1","g":"CTE - Assignments","gi":4,"due":"Oct 26, 2026, 11:59 PM","s":"25","m":"25","st":"","cm":[]},{"n":"Techstars - Build Your Lean Canvas","g":"CTE - Assignments","gi":4,"due":"Sep 21, 2026, 11:59 PM","s":"25","m":"25","st":"","cm":[]},{"n":"The Networking Badge","g":"CTE - Assignments","gi":4,"due":"Oct 19, 2026, 11:59 PM","s":"20","m":"20","st":"","cm":[]},{"n":"HP- LIFE - Selling Online","g":"HP Life","gi":5,"due":"Nov 6, 2026, 11:59 PM","s":"15","m":"15","st":"","cm":[]},{"n":"HP- LIFE - The Art of Sales","g":"HP Life","gi":5,"due":"Oct 30, 2026, 11:59 PM","s":"15","m":"15","st":"","cm":[]},{"n":"HP-LIFE -Customer Relationship Management-CRM,","g":"HP Life","gi":5,"due":"Oct 16, 2026, 11:59 PM","s":"15","m":"15","st":"","cm":[]},{"n":"HP-LIFE -Design Thinking","g":"HP Life","gi":5,"due":"Sep 4, 2026, 11:59 PM","s":"15","m":"15","st":"","cm":[]},{"n":"HP-LIFE -Effective Presentations","g":"HP Life","gi":5,"due":"Oct 19, 2026, 11:59 PM","s":"15","m":"15","st":"","cm":[]},{"n":"HP-LIFE Basics of Finance certificate","g":"HP Life","gi":5,"due":"Nov 13, 2026, 11:59 PM","s":"15","m":"15","st":"","cm":[]},{"n":"HP-LIFE Cash Flow certificate","g":"HP Life","gi":5,"due":"Nov 27, 2026, 11:59 PM","s":"15","m":"15","st":"","cm":[]},{"n":"HP-LIFE Effective Leadership certificate","g":"HP Life","gi":5,"due":"Oct 26, 2026, 11:59 PM","s":"15","m":"15","st":"","cm":[]},{"n":"HP-LIFE Finding Funding certificate","g":"HP Life","gi":5,"due":"Dec 4, 2026, 11:59 PM","s":"15","m":"15","st":"","cm":[]},{"n":"HP-LIFE Marketing- Benefit vs Features","g":"HP Life","gi":5,"due":"Oct 2, 2026, 11:59 PM","s":"15","m":"15","st":"","cm":[]},{"n":"HP-LIFE Profit and Loss certificate","g":"HP Life","gi":5,"due":"Nov 20, 2026, 11:59 PM","s":"15","m":"15","st":"","cm":[]},{"n":"HP-LIFE Sales Forecasting","g":"HP Life","gi":5,"due":"Dec 11, 2026, 11:59 PM","s":"15","m":"15","st":"","cm":[]},{"n":"HP-LIFE Social Entrepreneurship","g":"HP Life","gi":5,"due":"Sep 11, 2026, 11:59 PM","s":"15","m":"15","st":"","cm":[]},{"n":"HP-LIFE Social Media Marketing","g":"HP Life","gi":5,"due":"Oct 5, 2026, 11:59 PM","s":"15","m":"15","st":"","cm":[]},{"n":"HP-LIFE Unique Value Proposition,","g":"HP Life","gi":5,"due":"Sep 18, 2026, 11:59 PM","s":"15","m":"15","st":"","cm":[]},{"n":"HP-LIFE- Starting a Small Business","g":"HP Life","gi":5,"due":"Oct 12, 2026, 11:59 PM","s":"15","m":"15","st":"","cm":[]},{"n":"HP-LIFE- Strategic Planning","g":"HP Life","gi":5,"due":"Oct 9, 2026, 11:59 PM","s":"15","m":"15","st":"","cm":[]},{"n":"HP-Life Success Mindset Certificate","g":"HP Life","gi":5,"due":"Aug 31, 2026, 11:59 PM","s":"0","m":"15","st":"Missing","cm":[]},{"n":"HP-Life Your Target Audience","g":"HP Life","gi":5,"due":"Sep 25, 2026, 11:59 PM","s":"15","m":"15","st":"","cm":[]},{"n":"Screen Shot - HP LIFE","g":"HP Life","gi":5,"due":"Aug 24, 2026, 11:59 PM","s":"0","m":"0","st":"","cm":[]},{"n":"ENTR 160 Exam 1 (Remotely Proctored)","g":"Test","gi":6,"due":"Sep 28, 2026, 11:59 PM","s":"58.8","m":"70","st":"","cm":[]},{"n":"ENTR 160 Exam 2 (Remotely Proctored)","g":"Test","gi":6,"due":"Nov 9, 2026, 11:59 PM","s":"58.8","m":"70","st":"","cm":[]},{"n":"ENTR 160 Exam 3 - Available starting on Sunday (Remotely Proctored)","g":"Test","gi":6,"due":"Dec 16, 2026, 11:59 PM","s":"58.8","m":"70","st":"","cm":[]},{"n":"Student Class Survey - Extra Credit 5 pts","g":"Survey","gi":7,"due":"Dec 16, 2026, 11:59 PM","s":null,"m":"0","st":"","cm":[]},{"n":"Student Introductions Discussion, 15 pts.","g":"Discussion","gi":8,"due":"Aug 24, 2026, 11:59 PM","s":"0","m":"15","st":"Missing","cm":[]},{"n":"Week 10 Discussion - Personnel (First Post Due Thur)","g":"Discussion","gi":8,"due":"","s":"0","m":"15","st":"Missing","cm":[]},{"n":"Week 12 Discussion: (First post Due Thur. )","g":"Discussion","gi":8,"due":"","s":"15","m":"15","st":"","cm":[{"a":"John Russo","t":"Well done incorporating pricing Concepts to this week's discussion"}]},{"n":"Week 13 Discussion (First post Due THUR)","g":"Discussion","gi":8,"due":"","s":"0","m":"15","st":"Missing","cm":[]},{"n":"Week 14 Discussion: (First post due THUR. )","g":"Discussion","gi":8,"due":"","s":"0","m":"15","st":"Missing","cm":[]},{"n":"Week 15 Discussion: (First post Due Thur )","g":"Discussion","gi":8,"due":"","s":"0","m":"15","st":"Missing","cm":[]},{"n":"Week 16 Discussion: (First post Due THUR)","g":"Discussion","gi":8,"due":"","s":"15","m":"15","st":"","cm":[{"a":"John Russo","t":"good posts regarding funding and financing a start up"}]},{"n":"Week 17 Discussion: (First post due Thur. )","g":"Discussion","gi":8,"due":"","s":"15","m":"15","st":"","cm":[]},{"n":"Week 2 Discussion: (First post due Thur )","g":"Discussion","gi":8,"due":"","s":"0","m":"15","st":"Missing","cm":[]},{"n":"Week 8 Discussion: (First post due Thur. )-SLO 5","g":"Discussion","gi":8,"due":"","s":"0","m":"15","st":"Missing","cm":[]},{"n":"Sign up for Pronto","g":"Imported Assignments","gi":9,"due":"Sep 14, 2026, 11:59 PM","s":"0","m":"1","st":"Missing","cm":[]},{"n":"TED 003 General Activity 2 Quiz","g":"Imported Assignments","gi":9,"due":"Nov 23, 2026, 11:59 PM","s":"0","m":"0","st":"Missing","cm":[]}]},"ACCT1A":{"cur":"76.77%","fin":"76.77%","saved":"ÖN İZLEME: seneye hedef, gerçek not değil","groups":["Assignments","Assignments","Assignments","Exams - 700 points","Homework Packets - 180 points","Participation & Attendance - 120 points","Imported Assignments","SLO Assessment"],"rows":[{"n":"Extra Credit Exam 4","g":"Assignments","gi":0,"due":"Nov 20, 2026, 11:59 PM","s":"0","m":"0","st":"","cm":[]},{"n":"Extra Credit: Course Survey","g":"Assignments","gi":2,"due":"Dec 1, 2026, 11:59 PM","s":"5","m":"0","st":"","cm":[]},{"n":"Exam 1: Chapters 1 & 2 (in person N3.111) 9/10/26 8AM-9:50AM","g":"Exams - 700 points","gi":3,"due":"Sep 10, 2026, 10:00 AM","s":"158","m":"175","st":"","cm":[{"a":"Michelle Yamakawa","t":"nice job!"}]},{"n":"Exam 2: Chapter 3 (in person N3.111) 10/01/26 8AM-9:50AM","g":"Exams - 700 points","gi":3,"due":"Oct 1, 2026, 10:00 AM","s":"126","m":"175","st":"","cm":[]},{"n":"Exam 3: Chapters 4, 5, 6, 7  (in person N3.111) 10/29/26 8AM-9:50AM","g":"Exams - 700 points","gi":3,"due":"Oct 29, 2026, 10:00 AM","s":"126","m":"175","st":"","cm":[]},{"n":"Exam 4: Chapters 8, 9, 10 (in person N3.111) 11/19/26 8AM-9:50AM","g":"Exams - 700 points","gi":3,"due":"Nov 19, 2026, 10:00 AM","s":"126","m":"175","st":"","cm":[]},{"n":"Final Exam  Chapters 11 & 12  (in person N3.111) 12/10/26 8AM-9:50AM","g":"Exams - 700 points","gi":3,"due":"Dec 10, 2026, 10:00 AM","s":"126","m":"175","st":"","cm":[]},{"n":"Exam 1 HWP Chapters 1 & 2 (Problems 1-2 due 9/2/26)","g":"Homework Packets - 180 points","gi":4,"due":"Sep 2, 2026, 11:59 PM","s":"15","m":"15","st":"","cm":[]},{"n":"Exam 1 HWP Chapters 1 & 2 (Questions 1-8 due 8/26/26)","g":"Homework Packets - 180 points","gi":4,"due":"Aug 26, 2026, 11:59 PM","s":"0","m":"15","st":"","cm":[]},{"n":"Exam 2 HWP Chapter 3 (Problems 1-3 due 9/23/26)","g":"Homework Packets - 180 points","gi":4,"due":"Sep 23, 2026, 11:59 PM","s":"0","m":"15","st":"","cm":[]},{"n":"Exam 2 HWP Chapter 3 (Questions 1-14 due 9/16/26)","g":"Homework Packets - 180 points","gi":4,"due":"Sep 16, 2026, 11:59 PM","s":"15","m":"15","st":"","cm":[]},{"n":"Exam 3 HWP Chapter 4 (due 10/7/26)","g":"Homework Packets - 180 points","gi":4,"due":"Oct 7, 2026, 11:59 PM","s":"15","m":"15","st":"","cm":[]},{"n":"Exam 3 HWP Chapter 5 (due 10/14/26)","g":"Homework Packets - 180 points","gi":4,"due":"Oct 14, 2026, 11:59 PM","s":"15","m":"15","st":"","cm":[{"a":"Michelle Yamakawa","t":"received late by email"}]},{"n":"Exam 3 HWP Chapters 6 & 7 (due 10/21/26)","g":"Homework Packets - 180 points","gi":4,"due":"Oct 21, 2026, 11:59 PM","s":"15","m":"15","st":"","cm":[{"a":"Michelle Yamakawa","t":"I think you submitted the wrong assignment. This should be ch 6 and 7."},{"a":"Michelle Yamakawa","t":"received ch 6 and 7 by email"}]},{"n":"Exam 4 HWP Chapter 10 (due 11/11/26)","g":"Homework Packets - 180 points","gi":4,"due":"Nov 11, 2026, 11:59 PM","s":"15","m":"15","st":"","cm":[]},{"n":"Exam 4 HWP Chapters 8 & 9 (due 11/4/26)","g":"Homework Packets - 180 points","gi":4,"due":"Nov 4, 2026, 11:59 PM","s":"15","m":"15","st":"","cm":[]},{"n":"Final Exam HWP Chapter 11 & Chapter 12 (due 12/2/26) - START EARLY!","g":"Homework Packets - 180 points","gi":4,"due":"Dec 2, 2026, 11:59 PM","s":"45","m":"45","st":"","cm":[]},{"n":"Class Participation & Attendance 10/15/26","g":"Participation & Attendance - 120 points","gi":5,"due":"Oct 15, 2026, 8:00 AM","s":"10","m":"10","st":"","cm":[{"a":"Michelle Yamakawa","t":"We separate operating items so that we can show our income from day to day operations/the main purpose of our business. Nonoperating items like interest income and expense aren't part of our main operations."}]},{"n":"Class Participation & Attendance 10/22/26","g":"Participation & Attendance - 120 points","gi":5,"due":"Oct 22, 2026, 8:00 AM","s":"0","m":"10","st":"","cm":[{"a":"Michelle Yamakawa","t":"I didn't receive your in-person assignment, but I think you were in class. Please submit next week."}]},{"n":"Class Participation & Attendance 10/8/26","g":"Participation & Attendance - 120 points","gi":5,"due":"Oct 8, 2026, 8:00 AM","s":"10","m":"10","st":"","cm":[]},{"n":"Class Participation & Attendance 11/12/26","g":"Participation & Attendance - 120 points","gi":5,"due":"Nov 12, 2026, 8:00 AM","s":"10","m":"10","st":"","cm":[]},{"n":"Class Participation & Attendance 11/5/26","g":"Participation & Attendance - 120 points","gi":5,"due":"Nov 5, 2026, 8:00 AM","s":"10","m":"10","st":"","cm":[]},{"n":"Class Participation & Attendance 12/3/26","g":"Participation & Attendance - 120 points","gi":5,"due":"Dec 3, 2026, 8:00 AM","s":"30","m":"30","st":"","cm":[]},{"n":"Class Participation & Attendance 8/27/26","g":"Participation & Attendance - 120 points","gi":5,"due":"Aug 27, 2026, 12:00 PM","s":"0","m":"10","st":"","cm":[{"a":"Michelle Yamakawa","t":"If the instructions weren’t clear in class, I apologize. This assignment reflection should be completed for you to get the in-class points. I see that you were marked present, so please complete the assignment. You can email your answers to me or post them in the comments here."}]},{"n":"Class Participation & Attendance 9/17/26","g":"Participation & Attendance - 120 points","gi":5,"due":"Sep 17, 2026, 8:00 AM","s":"0","m":"10","st":"","cm":[]},{"n":"Class Participation & Attendance 9/24/26","g":"Participation & Attendance - 120 points","gi":5,"due":"Sep 24, 2026, 8:00 AM","s":"10","m":"10","st":"","cm":[]},{"n":"Class Participation & Attendance 9/3/26","g":"Participation & Attendance - 120 points","gi":5,"due":"Sep 3, 2026, 8:00 AM","s":"10","m":"10","st":"","cm":[]},{"n":"Practice Exam - Chapter 11","g":"Imported Assignments","gi":6,"due":"","s":null,"m":"0","st":"","cm":[]},{"n":"Practice Exam - Chapter 12","g":"Imported Assignments","gi":6,"due":"","s":null,"m":"0","st":"","cm":[]},{"n":"Practice Exam - Chapter 3","g":"Imported Assignments","gi":6,"due":"","s":null,"m":"0","st":"","cm":[]},{"n":"Practice Exam - Chapter 4","g":"Imported Assignments","gi":6,"due":"","s":null,"m":"0","st":"","cm":[]},{"n":"Practice Exam - Chapter 5","g":"Imported Assignments","gi":6,"due":"","s":null,"m":"0","st":"","cm":[]},{"n":"Practice Exam - Chapter 8","g":"Imported Assignments","gi":6,"due":"","s":null,"m":"0","st":"","cm":[]},{"n":"Practice Exam - Chapters 1 & 2","g":"Imported Assignments","gi":6,"due":"","s":null,"m":"0","st":"","cm":[]},{"n":"Practice Exam - Chapters 6 & 7","g":"Imported Assignments","gi":6,"due":"","s":null,"m":"0","st":"","cm":[]},{"n":"Practice Exam - Chapters 9 & 10","g":"Imported Assignments","gi":6,"due":"","s":null,"m":"0","st":"","cm":[]}]},"MGT1":{"cur":"89.48% (B+)","fin":"89.48% (B+)","saved":"ÖN İZLEME: seneye hedef, gerçek not değil","groups":["Assignments","Assignments","Assignments","Assignments","Assignments","Assignments","Assignments","LearnSmart (17%)","Assignment (10%)","Assignments","Assignments","Assignments","Assignments","LearnSmart (17%)","Assignment (10%)","Assignments","Assignment","Survey","Test","Discussion","Total","WeightedTotal","Blog","Journal","SelfAndPeer","Imported Assignments"],"rows":[{"n":"Ch.02 Concept Video","g":"Assignments","gi":0,"due":"Dec 16, 2026, 10:59 PM","s":"5","m":"5","st":"","cm":[]},{"n":"Ch7: Management and Leadership","g":"Assignments","gi":0,"due":"Dec 16, 2026, 10:59 PM","s":"25","m":"25","st":"","cm":[]},{"n":"SmartBook Ch. 04: Ethics and Social Responsibility","g":"Assignments","gi":0,"due":"Dec 16, 2025, 11:59 PM","s":null,"m":"15","st":"","cm":[]},{"n":"Ch.04 Concept Review","g":"Assignments","gi":1,"due":"Dec 16, 2025, 11:59 PM","s":null,"m":"5","st":"","cm":[]},{"n":"SmartBook 2.0 Orientation","g":"Assignments","gi":1,"due":"Aug 22, 2025, 11:59 PM","s":null,"m":"5","st":"","cm":[]},{"n":"SmartBook Ch. 03: Global Markets","g":"Assignments","gi":1,"due":"Dec 16, 2025, 11:59 PM","s":null,"m":"15","st":"","cm":[]},{"n":"SmartBook Ch. 05: Forms of Business","g":"Assignments","gi":1,"due":"Dec 16, 2026, 10:59 PM","s":"25","m":"25","st":"","cm":[]},{"n":"SmartBook Ch. 06: Entrepreneurship","g":"Assignments","gi":1,"due":"Dec 16, 2026, 10:59 PM","s":"25","m":"25","st":"","cm":[]},{"n":"SmartBook Ch. 09: Production and Operations","g":"Assignments","gi":1,"due":"Dec 16, 2026, 10:59 PM","s":"25","m":"25","st":"","cm":[]},{"n":"SmartBook Ch. 13: Marketing","g":"Assignments","gi":1,"due":"Dec 16, 2025, 11:59 PM","s":null,"m":"25","st":"","cm":[]},{"n":"SmartBook Ch. 17: Accounting and Financial Info","g":"Assignments","gi":1,"due":"Dec 16, 2025, 11:59 PM","s":null,"m":"25","st":"","cm":[]},{"n":"SmartBook Ch. 18: Financial Management","g":"Assignments","gi":1,"due":"Nov 23, 2025, 11:59 PM","s":null,"m":"25","st":"","cm":[]},{"n":"Wk1-Ch1: Business Environment","g":"Assignments","gi":1,"due":"Dec 16, 2026, 10:59 PM","s":"25","m":"25","st":"","cm":[]},{"n":"CH10-Video Concept","g":"Assignments","gi":2,"due":"Dec 16, 2026, 10:59 PM","s":"15","m":"15","st":"","cm":[]},{"n":"Ch 20: Money, Financial Institutions, and the Federal Reserve","g":"Assignments","gi":2,"due":"Dec 16, 2026, 10:59 PM","s":"25","m":"25","st":"","cm":[]},{"n":"Ch10: Motivating Employees","g":"Assignments","gi":2,"due":"Dec 16, 2026, 10:59 PM","s":"25","m":"25","st":"","cm":[]},{"n":"Ch11-Video Concept","g":"Assignments","gi":2,"due":"Dec 16, 2026, 10:59 PM","s":"15","m":"15","st":"","cm":[]},{"n":"Ch11: Human Resource - Finding and Keeping the Best Employees","g":"Assignments","gi":2,"due":"Dec 16, 2026, 10:59 PM","s":"25","m":"25","st":"","cm":[]},{"n":"Ch12-Video Concept","g":"Assignments","gi":2,"due":"Dec 16, 2026, 10:59 PM","s":"15","m":"15","st":"","cm":[]},{"n":"Ch12: Dealing with Employee–Management Issues","g":"Assignments","gi":2,"due":"Dec 16, 2026, 10:59 PM","s":"25","m":"25","st":"","cm":[]},{"n":"Ch13-Video Concept","g":"Assignments","gi":2,"due":"Dec 16, 2026, 10:59 PM","s":"15","m":"15","st":"","cm":[]},{"n":"Ch13: Marketing: Helping Buyers Buy","g":"Assignments","gi":2,"due":"Dec 16, 2026, 10:59 PM","s":"25","m":"25","st":"","cm":[]},{"n":"Ch14-Video Concept","g":"Assignments","gi":2,"due":"Dec 16, 2026, 10:59 PM","s":"15","m":"15","st":"","cm":[]},{"n":"Ch14: Developing and Pricing Goods and Services","g":"Assignments","gi":2,"due":"Dec 16, 2026, 10:59 PM","s":"25","m":"25","st":"","cm":[]},{"n":"Ch15-Video Concept","g":"Assignments","gi":2,"due":"Dec 16, 2026, 10:59 PM","s":"15","m":"15","st":"","cm":[]},{"n":"Ch15: Distributing Products","g":"Assignments","gi":2,"due":"Dec 16, 2026, 10:59 PM","s":"25","m":"25","st":"","cm":[]},{"n":"Ch16-Video Concept","g":"Assignments","gi":2,"due":"Dec 16, 2026, 10:59 PM","s":"15","m":"15","st":"","cm":[]},{"n":"Ch16: Using Effective Promotions","g":"Assignments","gi":2,"due":"Dec 16, 2026, 10:59 PM","s":"25","m":"25","st":"","cm":[]},{"n":"Ch17-Video Concept","g":"Assignments","gi":2,"due":"Dec 16, 2026, 10:59 PM","s":"15","m":"15","st":"","cm":[]},{"n":"Ch17: Understanding Accounting and Financial Information","g":"Assignments","gi":2,"due":"Dec 16, 2026, 10:59 PM","s":"25","m":"25","st":"","cm":[]},{"n":"Ch18-Video Concept","g":"Assignments","gi":2,"due":"Dec 16, 2026, 10:59 PM","s":"15","m":"15","st":"","cm":[]},{"n":"Ch18: Financial Management","g":"Assignments","gi":2,"due":"Dec 16, 2026, 10:59 PM","s":"25","m":"25","st":"","cm":[]},{"n":"Ch19-Video Concept","g":"Assignments","gi":2,"due":"Dec 16, 2026, 10:59 PM","s":"0","m":"15","st":"","cm":[]},{"n":"Ch19: Using Securities Markets for Financing & Investing Opportunities","g":"Assignments","gi":2,"due":"Dec 16, 2026, 10:59 PM","s":"0","m":"25","st":"","cm":[]},{"n":"Ch1: Taking Risks and Making Profits within the Dynamic Business Environment","g":"Assignments","gi":2,"due":"Dec 16, 2026, 10:59 PM","s":"25","m":"25","st":"","cm":[]},{"n":"Ch2-Video Concept","g":"Assignments","gi":2,"due":"Dec 16, 2025, 11:59 PM","s":null,"m":"15","st":"","cm":[]},{"n":"Ch20-Video Concept","g":"Assignments","gi":2,"due":"Dec 16, 2026, 10:59 PM","s":"15","m":"15","st":"","cm":[]},{"n":"Ch2: Understanding Economics and How It Affects Business","g":"Assignments","gi":2,"due":"Dec 16, 2026, 10:59 PM","s":"2.82","m":"25","st":"","cm":[]},{"n":"Ch3-Video Concept","g":"Assignments","gi":2,"due":"Dec 16, 2026, 10:59 PM","s":"12.5","m":"15","st":"","cm":[]},{"n":"Ch3: Doing Business in Global Markets","g":"Assignments","gi":2,"due":"Dec 16, 2026, 10:59 PM","s":"25","m":"25","st":"","cm":[]},{"n":"Ch4-Video Concept","g":"Assignments","gi":2,"due":"Dec 16, 2026, 10:59 PM","s":"10.7","m":"15","st":"","cm":[]},{"n":"Ch5-Video Concepts","g":"Assignments","gi":2,"due":"Dec 16, 2026, 10:59 PM","s":"12.86","m":"15","st":"","cm":[]},{"n":"Ch6-Video Concept","g":"Assignments","gi":2,"due":"Dec 16, 2026, 10:59 PM","s":"15","m":"15","st":"","cm":[]},{"n":"Ch7-Video Concept","g":"Assignments","gi":2,"due":"Dec 16, 2026, 10:59 PM","s":"15","m":"15","st":"","cm":[]},{"n":"Ch8-Video Concept","g":"Assignments","gi":2,"due":"Dec 16, 2026, 10:59 PM","s":"15","m":"15","st":"","cm":[]},{"n":"Ch8: Structuring Organizations for Today’s Challenges","g":"Assignments","gi":2,"due":"Dec 16, 2026, 10:59 PM","s":"25","m":"25","st":"","cm":[]},{"n":"Ch9-Video Concept","g":"Assignments","gi":2,"due":"Dec 16, 2026, 10:59 PM","s":"15","m":"15","st":"","cm":[]},{"n":"Chapter 1 - Video","g":"Assignments","gi":2,"due":"Dec 16, 2026, 10:59 PM","s":"0","m":"15","st":"","cm":[]},{"n":"Final Chapters 1-20","g":"Assignments","gi":2,"due":"Dec 16, 2026, 11:59 PM","s":"88","m":"100","st":"","cm":[]},{"n":"MidTerm Chapters 1-10","g":"Assignments","gi":2,"due":"Dec 16, 2026, 10:59 PM","s":"44","m":"50","st":"","cm":[]},{"n":"Value Proposition - Assignment","g":"Assignments","gi":9,"due":"May 19, 2026, 11:59 PM","s":null,"m":"10","st":"Missing","cm":[]},{"n":"CH10-Video Concept","g":"Assignments","gi":10,"due":"Dec 16, 2025, 11:59 PM","s":null,"m":"15","st":"","cm":[]},{"n":"Ch10: Motivating Employees","g":"Assignments","gi":10,"due":"Dec 16, 2025, 11:59 PM","s":null,"m":"25","st":"","cm":[]},{"n":"Ch11: Human Resource - Finding and Keeping the Best Employees","g":"Assignments","gi":10,"due":"Dec 16, 2025, 11:59 PM","s":null,"m":"25","st":"","cm":[]},{"n":"Ch13: Marketing: Helping Buyers Buy","g":"Assignments","gi":10,"due":"Dec 16, 2025, 11:59 PM","s":null,"m":"25","st":"","cm":[]},{"n":"Ch14-Video Concept","g":"Assignments","gi":10,"due":"Dec 16, 2025, 11:59 PM","s":null,"m":"15","st":"","cm":[]},{"n":"Ch14: Developing and Pricing Goods and Services","g":"Assignments","gi":10,"due":"Dec 16, 2025, 11:59 PM","s":null,"m":"25","st":"","cm":[]},{"n":"Ch15-Video Concept","g":"Assignments","gi":10,"due":"Dec 16, 2025, 11:59 PM","s":null,"m":"15","st":"","cm":[]},{"n":"Ch16-Video Concept","g":"Assignments","gi":10,"due":"Dec 16, 2025, 11:59 PM","s":null,"m":"15","st":"","cm":[]},{"n":"Ch16: Using Effective Promotions","g":"Assignments","gi":10,"due":"Dec 16, 2025, 11:59 PM","s":null,"m":"25","st":"","cm":[]},{"n":"Ch18-Video Concept","g":"Assignments","gi":10,"due":"Dec 18, 2024, 11:59 PM","s":null,"m":"15","st":"","cm":[]},{"n":"Ch18: Financial Management","g":"Assignments","gi":10,"due":"Dec 18, 2024, 11:59 PM","s":null,"m":"25","st":"","cm":[]},{"n":"Ch19-Video Concept","g":"Assignments","gi":10,"due":"Dec 18, 2024, 11:59 PM","s":null,"m":"15","st":"","cm":[]},{"n":"Ch19: Using Securities Markets for Financing & Investing Opportunities","g":"Assignments","gi":10,"due":"Dec 16, 2025, 11:59 PM","s":null,"m":"25","st":"","cm":[]},{"n":"Ch1: Taking Risks and Making Profits within the Dynamic Business Environment","g":"Assignments","gi":10,"due":"Jan 25, 2026, 11:59 PM","s":null,"m":"25","st":"","cm":[]},{"n":"Ch2-Video Concept","g":"Assignments","gi":10,"due":"Dec 16, 2025, 11:59 PM","s":null,"m":"15","st":"","cm":[]},{"n":"Ch3-Video Concept","g":"Assignments","gi":10,"due":"Dec 16, 2025, 11:59 PM","s":null,"m":"15","st":"","cm":[]},{"n":"Ch5-Video Concepts","g":"Assignments","gi":10,"due":"Dec 16, 2025, 11:59 PM","s":null,"m":"15","st":"","cm":[]},{"n":"Ch5: How to Form a Business","g":"Assignments","gi":10,"due":"Dec 18, 2024, 11:59 PM","s":null,"m":"25","st":"","cm":[]},{"n":"Ch6: Entrepreneurship and Starting a Small Business","g":"Assignments","gi":10,"due":"Dec 16, 2025, 11:59 PM","s":null,"m":"25","st":"","cm":[]},{"n":"Ch7-Video Concept","g":"Assignments","gi":10,"due":"Dec 16, 2025, 11:59 PM","s":null,"m":"15","st":"","cm":[]},{"n":"Ch7: Management and Leadership","g":"Assignments","gi":10,"due":"Dec 16, 2025, 11:59 PM","s":null,"m":"25","st":"","cm":[]},{"n":"Ch8: Structuring Organizations for Today’s Challenges","g":"Assignments","gi":10,"due":"Dec 16, 2025, 11:59 PM","s":null,"m":"25","st":"","cm":[]},{"n":"Tell Use About Yourself","g":"Assignments","gi":10,"due":"Aug 31, 2026, 11:59 PM","s":"25","m":"25","st":"","cm":[{"a":"Johnny Mendola","t":"Thanks for sharing...\nNice meeting you!\nDr. Johnny"}]},{"n":"LinkedIn or WeChat Assignment- 25 pts","g":"Assignment (10%)","gi":14,"due":"Nov 4, 2026, 11:59 PM","s":"25","m":"25","st":"","cm":[]},{"n":"Roll Call Attendance","g":"Assignments","gi":15,"due":"","s":null,"m":"100","st":"","cm":[]},{"n":"Types of Revenue Streams - Assignment","g":"Assignments","gi":15,"due":"May 19, 2026, 11:59 PM","s":"0","m":"25","st":"Missing","cm":[]},{"n":"Assignment  - Partners","g":"Assignment","gi":16,"due":"May 19, 2026, 11:59 PM","s":"0","m":"25","st":"Missing","cm":[]},{"n":"Assignment  - Testing the model","g":"Assignment","gi":16,"due":"May 19, 2026, 11:59 PM","s":"0","m":"25","st":"Missing","cm":[]},{"n":"Assignment  3a - Opportunity Canvas","g":"Assignment","gi":16,"due":"May 19, 2026, 11:59 PM","s":null,"m":"25","st":"Missing","cm":[]},{"n":"Assignment  3b - Opportunity Canvas Copy","g":"Assignment","gi":16,"due":"May 19, 2026, 11:59 PM","s":null,"m":"25","st":"Missing","cm":[]},{"n":"Assignment - Key Resources","g":"Assignment","gi":16,"due":"May 19, 2026, 11:59 PM","s":"0","m":"25","st":"Missing","cm":[]},{"n":"Assignment 1","g":"Assignment","gi":16,"due":"May 19, 2026, 11:59 PM","s":"0","m":"25","st":"Missing","cm":[]},{"n":"Assignment 2 - Lean Startup","g":"Assignment","gi":16,"due":"May 19, 2026, 11:59 PM","s":"0","m":"25","st":"Missing","cm":[]},{"n":"Assignment 3 - Breaking out of the pack","g":"Assignment","gi":16,"due":"May 19, 2026, 11:59 PM","s":null,"m":"25","st":"Missing","cm":[]},{"n":"Assignment 4- Value proposition / Model Action Plan","g":"Assignment","gi":16,"due":"May 19, 2026, 11:30 PM","s":null,"m":"25","st":"Missing","cm":[]},{"n":"Assignment- Cost Structure","g":"Assignment","gi":16,"due":"May 19, 2026, 11:59 PM","s":"0","m":"25","st":"Missing","cm":[]},{"n":"Assignment- Revenue Streams","g":"Assignment","gi":16,"due":"May 19, 2026, 11:59 PM","s":"0","m":"25","st":"Missing","cm":[]},{"n":"Assignment-Business Structure","g":"Assignment","gi":16,"due":"Apr 28, 2022, 11:59 PM","s":"0","m":"25","st":"Missing","cm":[]},{"n":"Test 3 - Final - Business Model Canvas","g":"Assignment","gi":16,"due":"May 19, 2026, 11:59 PM","s":"0","m":"20","st":"Missing","cm":[]},{"n":"Student Class Survey - Extra Credit","g":"Survey","gi":17,"due":"Oct 10, 2020, 11:59 PM","s":null,"m":"0","st":"Missing","cm":[]},{"n":"Student Class Survey - Extra Credit","g":"Survey","gi":17,"due":"Oct 10, 2020, 11:59 PM","s":null,"m":"0","st":"Missing","cm":[]},{"n":"Test 1 - Due 4/26","g":"Test","gi":18,"due":"May 19, 2026, 11:59 PM","s":null,"m":"50","st":"Missing","cm":[]},{"n":"Test 2","g":"Test","gi":18,"due":"May 19, 2026, 11:59 PM","s":"0","m":"50","st":"Missing","cm":[]},{"n":"Extra Credit- Survey","g":"Imported Assignments","gi":25,"due":"Oct 10, 2020, 11:59 PM","s":null,"m":"0","st":"Missing","cm":[]},{"n":"Extra Credit- Survey","g":"Imported Assignments","gi":25,"due":"Oct 10, 2020, 11:59 PM","s":null,"m":"0","st":"Missing","cm":[]},{"n":"Final Grade","g":"Imported Assignments","gi":25,"due":"","s":null,"m":"0","st":"","cm":[]}]}};
+ let gradeSort = "due", gradeAll = false, gradeGradedOnly = true;
+const MONS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+function parseDue(s){ const m=/^([A-Z][a-z]{2}) (\d{1,2}), (\d{4}),? (\d{1,2}):(\d{2}) ([AP]M)$/.exec(s||""); if (!m) return null;
+  return new Date(+m[3], MONS.indexOf(m[1]), +m[2], (+m[4]%12) + (m[6]==="PM"?12:0), +m[5]); }
+function dueText(d){ if (!d) return "";
+  return d.toLocaleDateString("en-US",{month:"short",day:"numeric"}) + (d.getFullYear()!==TODAY.getFullYear() ? ", "+d.getFullYear() : "") +
+    " by " + d.toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit"}).toLowerCase().replace(" ",""); }
+const norm = s => s.toLowerCase().replace(/[^a-z0-9]/g,"");
+const PRINT_ICON = '<svg viewBox="0 0 24 24"><path d="M7 9V3h10v6"/><rect x="3" y="9" width="18" height="8" rx="1"/><path d="M7 14h10v7H7z"/></svg>';
+const pts = x => x.toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});
+const pct = (s,m) => m ? +(100*s/m).toFixed(2) + "%" : "N/A";
+// Points per assignment group. With gradedOnly, ungraded work is left out; otherwise it counts as zero (Canvas's "final" score).
+function gradeTotals(G, gradedOnly){
+  const gs = G.groups.map(n=>({n, s:0, m:0}));
+  G.rows.forEach(r=>{ const g=gs[r.gi]; if (!g || (r.s==null && gradedOnly)) return; g.s += +r.s||0; g.m += +r.m||0; });
+  const S = gs.reduce((a,g)=>a+g.s,0), M = gs.reduce((a,g)=>a+g.m,0);
+  const file = (gradedOnly ? G.cur : G.fin) || "", letter = (file.match(/\([^)]*\)/)||[""])[0];
+  // Show points, as Canvas does, only when they reproduce Canvas's saved percentage; otherwise show Canvas's percentage.
+  const same = M>0 && Math.abs(100*S/M - parseFloat(file)) < 0.006;
+  return {gs, S, M, same, text: same ? `${pts(S)} / ${pts(M)}${letter?" "+letter:""}` : (file || "—")};
+}
+function gradesHtml(c){
+  const G = GRADES[c.folder]; if (!G || !G.rows) return null;
+  const T = gradeTotals(G, gradeGradedOnly);
+  const summary = `<table class="gt gsum">${T.gs.map(g=>`<tr><td>${esc(g.n)}</td><td class="sc">${pct(g.s,g.m)}</td><td class="pt">${pts(g.s)} / ${pts(g.m)}</td></tr>`).join("")}
+    <tr class="gtotal"><td>Total</td><td class="sc">${T.same ? `${pts(T.S)} / ${pts(T.M)}` : esc(T.text)}</td><td class="pt">${pts(T.S)} / ${pts(T.M)}</td></tr></table>`;
+  const idx = {}; c.modules.forEach((md,mi)=>md.items.forEach((f,ii)=>{ const k=norm(label(f)); if (!(k in idx)) idx[k]=mi+"/"+ii; }));
+  const gOrder = {}; G.rows.forEach(r=>{ if (!(r.g in gOrder)) gOrder[r.g]=Object.keys(gOrder).length; });
+  const rows = G.rows.map((r,i)=>({...r, i, d:parseDue(r.due)}));
+  const byDue = (a,b) => ((a.d||Infinity)-(b.d||Infinity)) || a.i-b.i;   // undated last, then file order
+  rows.sort(gradeSort==="title" ? (a,b)=>a.n.localeCompare(b.n) || a.i-b.i : gradeSort==="group" ? (a,b)=>gOrder[a.g]-gOrder[b.g] || byDue(a,b) : byDue);
+  const body = rows.map(r=>{ const link = idx[norm(r.n)];
+    return `<tr><td class="nm">${link ? `<a href="#/c/${c.folder}/v/${link}">${esc(r.n)}</a>` : esc(r.n)}<div>${esc(r.g)}</div></td>
+      <td class="due">${esc(dueText(r.d))}</td><td>${r.st ? `<span class="pill">${esc(r.st.toLowerCase())}</span>` : ""}</td>
+      <td class="sc">${esc(r.s ?? "-")} / ${esc(r.m ?? "")}</td>
+      <td class="cmc">${r.cm.length ? `<button class="cmb" onclick="gradeCm(this)" title="Comments (${r.cm.length})" aria-label="Show comments">${ICON.disc}${r.cm.length}</button>` : ""}</td></tr>` +
+      (r.cm.length ? `<tr class="cmr"${gradeAll?"":" hidden"}><td colspan="5">${r.cm.map(x=>`<div class="c1"><b>${esc(x.a)}:</b> ${esc(x.t)}</div>`).join("")}</td></tr>` : "");
+  }).join("");
+  return `<div class="gwrap"><div class="gmain">
+      <div class="gtop"><h1>Grades</h1><button class="gb" onclick="print()">${PRINT_ICON}Print Grades</button></div>
+      <div class="gctl"><label>Course<select id="gCourse" onchange="gradeDirty()">${COURSES.map(x=>`<option value="${x.folder}"${x===c?" selected":""}>${esc(META[x.folder].full)}</option>`).join("")}</select></label>
+        <label>Arrange By<select id="gSort" onchange="gradeDirty()">${[["due","Due Date"],["title","Title"],["group","Assignment Group"]].map(o=>`<option value="${o[0]}"${o[0]===gradeSort?" selected":""}>${o[1]}</option>`).join("")}</select></label>
+        <button class="gapply" id="gApply" disabled onclick="gradeApply()">Apply</button></div>
+      <div class="gtabs"><span>Assignments</span></div>
+      <table class="gt"><tr><th>Name</th><th>Due</th><th>Status</th><th class="sc">Score</th><th></th></tr>${body || '<tr><td colspan="5" class="empty">No grades yet</td></tr>'}</table>${summary}</div>
+    <div class="gside"><div class="tot" id="gTot">Total: ${esc(T.text)}</div>
+      <button class="gb" onclick="gradeAllToggle(this)">${gradeAll?"Hide":"Show"} All Details</button>
+      <label class="gchk"><input type="checkbox"${gradeGradedOnly?" checked":""} onchange="gradeOnly(this.checked,'${c.folder}')"><span>Calculate based only on graded assignments</span></label>
+      ${G.saved ? `<div class="gnote">${esc(G.saved)}. Unchecked, the total counts ungraded work as zero.</div>` : ""}</div></div>`;
+}
+window.gradeDirty = () => { $("#gApply").disabled = false; };
+window.gradeApply = () => { gradeSort = $("#gSort").value; const h = "#/c/"+$("#gCourse").value+"/grades"; if (location.hash!==h) location.hash = h; else route(); };
+window.gradeCm = b => { const r = b.closest("tr").nextElementSibling; r.hidden = !r.hidden; };
+window.gradeAllToggle = b => { gradeAll = !gradeAll; document.querySelectorAll(".cmr").forEach(r=>r.hidden=!gradeAll); b.textContent = (gradeAll?"Hide":"Show")+" All Details"; };
+window.gradeOnly = on => { gradeGradedOnly = on; route(); };
+
+function simple(id, title, html){ setG(id); crumbs([[title]]); $("#body").innerHTML = `<div class="content"><h1>${title}</h1>${html}</div>`; }
+
+function courseShell(c, tab, inner, viewer){
+  setG("g-courses");
+  const tabs = [["home","Home"],["ann","Announcements"],["mods","Modules"],["grades","Grades"]];
+  if (c.syllabus) tabs.push(["syl","Syllabus"]);
+  $("#body").innerHTML = `<div class="cnav">${tabs.map(t=>`<a href="#/c/${c.folder}${t[0]==="home"?"":"/"+t[0]}" class="${t[0]===tab?"on":""}">${t[1]}</a>`).join("")}</div>
+    <div class="content ${viewer?"viewer":""}">${inner}</div>`;
+}
+function viewerHtml(title, path){
+  const e = ext(path), url = enc(path);
+  const inline = ["html","pdf","png","jpg","jpeg","gif"].includes(e);
+  return `<div class="vbar"><span class="tt">${esc(title)}</span><a href="${url}" target="_blank">Open in new tab &#8599;</a></div>` +
+    (inline ? `<iframe src="${url}"></iframe>` : `<div class="dlbox">This file opens in its own app.<br><a href="${url}">Download ${esc(title)}</a></div>`);
+}
+function modulesHtml(c){
+  if (!c.modules.length) return '<div class="empty">No modules yet</div>';
+  return `<div class="btns"><input class="search" placeholder="Search..." oninput="filterItems(this.value)"><button class="btn" onclick="toggleAll(false)">Expand All</button><button class="btn" onclick="toggleAll(true)">Collapse All</button></div>
+    ${c.modules.map((m,mi)=>`<div class="module">
+      <div class="mhead" onclick="this.parentNode.classList.toggle('closed')"><span class="ar">&#9660;</span>${esc(m.dir.replace(/^\d+ - /,""))}</div>
+      <div class="items">${m.items.map((f,ii)=>`<a class="item" href="#/c/${c.folder}/v/${mi}/${ii}" data-q="${esc(label(f).toLowerCase())}">
+        ${itemIcon(f)}<span class="nm">${esc(f==="Links.html"?"Links":label(f))}</span>${["html"].includes(ext(f))?"":`<span class="ex">${ext(f)}</span>`}</a>`).join("")}</div></div>`).join("")}`;
+}
+window.toggleAll = closed => document.querySelectorAll(".module").forEach(m=>m.classList.toggle("closed", closed));
+window.filterItems = q => { q=q.toLowerCase().trim();
+  document.querySelectorAll(".module").forEach(m=>{ let any=false;
+    m.querySelectorAll(".item").forEach(it=>{ const ok=!q||it.dataset.q.includes(q); it.style.display=ok?"":"none"; any=any||ok; });
+    m.style.display=any?"":"none"; if(q) m.classList.remove("closed"); }); };
+
+function route(){
+  const h = location.hash.replace(/^#\/?/, "").split("/");
+  if (!h[0]) return dashboard();
+  if (h[0]==="courses") return coursesList();
+  if (h[0]==="calendar") return calendar();
+  if (h[0]==="groups") return simple("g-groups","Groups",'<div class="empty">You are not a member of any groups.</div>');
+  if (h[0]==="inbox") return simple("g-inbox","Inbox",'<div class="empty">No conversations selected</div>');
+  if (h[0]==="history") return simple("g-hist","Recent History",'<div class="empty">No recent history.</div>');
+  if (h[0]==="account") return simple("g-account","Account",'<table class="list"><tr><td><a>Profile</a></td></tr><tr><td><a>Settings</a></td></tr><tr><td><a>Notifications</a></td></tr><tr><td><a>Files</a></td></tr><tr><td><a>ePortfolios</a></td></tr></table>');
+  const c = byFolder(h[1]); if (!c) return dashboard();
+  const base = "Canvas " + c.folder + "/" + c.folder + "/", M=META[c.folder];
+  const sub = h[2];
+  const cr = x => crumbs([[M.sec,"#/c/"+c.folder]].concat(x));
+  if (!sub){ cr([["Modules"]]); return courseShell(c,"home",`<div style="display:flex;gap:28px"><div style="flex:1;min-width:0"><h1>${esc(M.full)}</h1>${modulesHtml(c)}</div><div class="side" style="padding:0">${sideLogo()}${todoHtml()}</div></div>`); }
+  if (sub==="mods"){ cr([["Modules"]]); return courseShell(c,"mods",modulesHtml(c)); }
+  if (sub==="grades"){ cr([["Grades"]]); const g = gradesHtml(c);
+    return g ? courseShell(c,"grades",g) : courseShell(c,"grades",viewerHtml("Grades", base+"Grades.html"),true); }
+  if (sub==="ann"){ cr([["Announcements"]]); return courseShell(c,"ann",viewerHtml("Announcements", base+"Announcements.html"),true); }
+  if (sub==="syl"){ cr([["Syllabus"]]); return courseShell(c,"syl",viewerHtml("Syllabus", base+c.syllabus),true); }
+  if (sub==="v"){ const m=c.modules[+h[3]], f=m&&m.items[+h[4]]; if(!f) return route();
+    const t = f==="Links.html" ? m.dir.replace(/^\d+ - /,"")+" - Links" : label(f);
+    cr([["Modules","#/c/"+c.folder+"/mods"],[t]]);
+    return courseShell(c,"mods",viewerHtml(t, base+m.dir+"/"+f),true); }
+  dashboard();
+}
+window.addEventListener("hashchange", route);
+route();
+</script>
+</body>
+</html>
